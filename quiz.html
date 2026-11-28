@@ -408,6 +408,9 @@ async function host(){
     app.innerHTML = `<div class="hs" style="grid-template-rows:1fr"><div class="card endv"><img src="${LOGO}" alt="Ministry of Health"><div class="kick"><i></i>Antibiotic Optimization</div><h1>Thank you</h1><p class="big">Don't train the enemy.</p><p class="sub">Clarify the indication · Make the plan visible · Review and act at 48–72 h</p><div class="who"><b>Raya Al Habsi</b><br>HOD Pharmacy and Medical Store · Ibra Hospital<br>Directorate General of Health Services — North Al Sharqiyah Governorate</div><p class="slog">Antibiotics… Wise Use… Better Outcomes</p></div></div>`;
     Sound.start();
   }
+  /* remote control from the presentation's presenter view */
+  window.addEventListener("message", e => { const d = e.data || {}; if (d.amsq === "next") next(); else if (d.amsq === "sound") Sound.on = !Sound.on; });
+  if (window.parent !== window) setInterval(() => { try { window.parent.postMessage({amsq:"state", state: room.state, round: room.round, total: NQ, players: Object.keys(players).length, code}, "*"); } catch(e){} }, 1000);
   document.addEventListener("keydown", e => { if ([" ","Enter","ArrowRight","PageDown"].includes(e.key)){ e.preventDefault(); next(); } else if (e.key === "m" || e.key === "M"){ Sound.on = !Sound.on; } });
   setInterval(() => {
     if (room.state !== "question") return;
