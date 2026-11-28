@@ -60,6 +60,15 @@ body.v-screen{font-size:clamp(10px,.62vw + .3vh,26px);height:100vh;overflow:hidd
 .pf .n{font-size:1.9em;font-weight:900;line-height:1.1}
 .pf .t{font-size:.78em;color:var(--ink2);line-height:1.25;min-height:2.5em}
 .pf .t b{color:var(--red)}
+.cms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6em;overflow:hidden;min-height:0}
+.cms li{background:#fdf1f3;border-left:4px solid var(--red);border-radius:12px;padding:.6em .8em}
+.cms li.in{animation:feedin .6s cubic-bezier(.2,.9,.2,1)}
+.cms .q{font-size:1.02em;font-weight:600;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.cms .by{display:flex;align-items:center;gap:.45em;margin-top:.35em;font-size:.8em;color:var(--ink3)}
+.cms .by b{color:var(--ink2)}.cms .av{width:1.9em;height:1.9em;font-size:.8em}.cms .chip{margin-left:auto;padding:.15em .5em}
+.cms li.hint{background:none;border:2px dashed var(--line);color:var(--ink2);font-size:1em;line-height:1.5}
+.fld textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:.8em 1em;font-size:1em;width:100%;font-family:inherit;resize:vertical;min-height:4.6em}
+.fld textarea:focus{border-color:var(--red);outline:none;background:#fff}
 .feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.55em;overflow:hidden}
 .feed li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:.7em;align-items:center}
 .feed li.in{animation:feedin .6s cubic-bezier(.2,.9,.2,1)}
@@ -169,6 +178,7 @@ function fbBackend(){
   const root = firebase.database().ref(CONFIG.root + "/v");
   return {live:true, subscribe(cb){ root.on("value", s => cb(s.val() || {})); },
     async vote(uid, rec){ await root.child(uid).set({...rec, ts: firebase.database.ServerValue.TIMESTAMP}); },
+    async comment(uid, t){ await root.child(uid).update({comment: t, cts: firebase.database.ServerValue.TIMESTAMP}); },
     async reset(){ await root.remove(); }};
 }
 function localBackend(){
@@ -177,7 +187,7 @@ function localBackend(){
   addEventListener("storage", e => { if (e.key === KEY){ st = load(); emit(); } });
   const save = () => { store.set(KEY, JSON.stringify(st)); emit(); };
   return {live:false, subscribe(cb){ subs.push(cb); cb(JSON.parse(JSON.stringify(st))); },
-    async vote(uid, rec){ st = load(); st[uid] = {...rec, ts: Date.now()}; save(); }, async reset(){ st = {}; save(); }};
+    async vote(uid, rec){ st = load(); st[uid] = {...rec, ts: Date.now()}; save(); }, async comment(uid, t){ st = load(); if (st[uid]){ st[uid].comment = t; st[uid].cts = Date.now(); save(); } }, async reset(){ st = {}; save(); }};
 }
 function derive(v){
   const people = Object.entries(v || {}).map(([id, x]) => ({id, ...x})).filter(p => OK[p.choice]).sort((a, b) => (b.ts || 0) - (a.ts || 0));
@@ -229,7 +239,7 @@ function Screen(be){
           <div class="empty" id="empty"><div><b>Scan the QR code to add your voice</b>Answers appear here instantly</div></div></div></section>
       <div class="side">
         <section class="card panel"><h2>By profession <small>most common answer</small></h2><div class="prof" id="prof"></div></section>
-        <section class="card panel"><h2>Latest voices <small>live</small></h2><ul class="feed" id="feed"></ul></section>
+        <section class="card panel"><h2>Your comments <small id="cmN">open space · live</small></h2><ul class="cms" id="feed"></ul></section>
       </div>
     </main>
     <div class="tape"><div class="tape-in" id="tape"></div></div>
@@ -284,7 +294,16 @@ function Screen(be){
     $("#prof").innerHTML = Object.entries(ROLES).map(([r, R]) => { const x = D.byRole[r]; const top = x.n ? OPTS.slice().sort((a, b) => x.c[b.k] - x.c[a.k])[0] : null;
       return `<div class="pf"><div class="h"><i>${R.ic}</i>${R.pl}</div><div class="n">${x.n}</div><div class="t">${top ? `${top.ic} <b>${esc(top.name)}</b> · ${Math.round(x.c[top.k] / x.n * 100)}%` : "No answers yet"}</div></div>`; }).join("");
   }
-  function renderFeed(prev){
+  let seenC = null;
+  function renderFeed(){
+    const C = D.people.filter(p => p.comment).sort((a, b) => (b.cts || 0) - (a.cts || 0)), L = C.slice(0, 6), keys = new Set(C.map(p => p.id + (p.cts || "")));
+    $("#cmN").textContent = C.length ? `${C.length} comment${C.length === 1 ? "" : "s"} · live` : "open space · live";
+    $("#feed").innerHTML = L.length ? L.map(p => { const R = ROLES[p.role] || ROLES.oth, o = OK[p.choice];
+      return `<li class="${seenC && !seenC.has(p.id + (p.cts || "")) ? "in" : ""}"><div class="q">“${esc(p.comment)}”</div><div class="by"><span class="av" style="background:${R.color}">${esc(initials(p.name))}</span><b>${esc(p.name || "Anonymous")}</b> · ${R.name}<span class="chip" style="background:${o.color}">${o.ic}</span></div></li>`; }).join("")
+      : `<li class="hint">💬 Anything else on your mind? After you vote, add a comment on your phone — it appears here.</li>`;
+    seenC = keys;
+  }
+  function renderFeedOld(prev){
     const L = D.people.slice(0, 6);
     $("#feed").innerHTML = L.length ? L.map(p => { const R = ROLES[p.role] || ROLES.oth, o = OK[p.choice];
       return `<li class="${prev && !prev.has(p.id) ? "in" : ""}"><span class="av" style="background:${R.color}">${esc(initials(p.name))}</span><div class="t"><b>${esc(p.name || "Anonymous")}</b><span>${R.name} · ${ago(p.ts || Date.now())}</span></div><span class="chip" style="background:${o.color}">${o.ic} ${esc(o.name)}</span></li>`; }).join("")
@@ -303,10 +322,11 @@ function Screen(be){
     requestAnimationFrame(loop);
   })(performance.now());
   be.subscribe(render);
-  setInterval(() => D && renderFeed(null), 20000);
   if (!be.live){ const N = ["Aisha Al Habsi","Dr. Khalid","Maryam","Saif Al Rawahi","Fatma","Hamed","Noor","Dr. Yousuf","Salma","Ahmed","Reem","Majid","Huda","Talal","Muna"]; let i = 0;
     setInterval(() => { if (i > 40) return; const rl = ["doc","nur","pha","oth"][Math.floor(Math.random() * 4)], ch = Math.random() < .35 ? "P" : OPTS[Math.floor(Math.random() * 6)].k;
-      be.vote("demo" + (i++) + rid(), {name: Math.random() < .25 ? "" : N[i % N.length], role: rl, choice: ch}); }, 2200); }
+      const id = "demo" + (i++) + rid(); be.vote(id, {name: Math.random() < .25 ? "" : N[i % N.length], role: rl, choice: ch});
+      const CM = ["A quick-reference card for empirical therapy in each ward would help", "Faster CRP and culture results at night", "Patients often insist — we need leaflets in Arabic", "Pharmacist on the ward round twice a week?", "Stop dates printed on the medication chart"];
+      if (Math.random() < .4) setTimeout(() => be.comment(id, CM[i % CM.length]), 900); }, 2200); }
 }
 
 /* =====================================================================
@@ -315,7 +335,7 @@ function Screen(be){
 function Vote(be){
   document.body.classList.add("v-vote");
   let uid = store.get("amsp-uid"); if (!uid){ uid = "u" + rid(); store.set("amsp-uid", uid); }
-  let D = null, me = null, name = "", role = null, choice = null, sending = false;
+  let D = null, me = null, name = "", role = null, choice = null, sending = false, doneKey = null;
   $("#app").innerHTML = `<div class="app"><div class="ph"><img src="${LOGO}" alt="Ministry of Health"><span class="status ${be.live ? "" : "demo"}"><i></i>${be.live ? "Live" : "Demo"}</span></div><div id="body"></div></div>`;
   function draw(){
     const b = $("#body");
@@ -323,7 +343,12 @@ function Vote(be){
       const o = OK[me.choice], same = D ? D.all[me.choice] : 1, p = D && D.n ? Math.round(same / D.n * 100) : 100;
       b.innerHTML = `<div class="done"><div class="tick"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
         <h1>Thank you!</h1><p style="color:var(--ink2);margin:0">Look at the big screen — your answer just flew in.</p>
-        <div class="card same"><span class="pc">${p}%</span><span>of the ${D ? D.n : 1} people in the room chose <b>${o.ic} ${esc(o.long)}</b>.</span></div></div>`;
+        <div class="card same"><span class="pc" id="sPc">${p}%</span><span>of the <span id="sN">${D ? D.n : 1}</span> people in the room chose <b>${o.ic} ${esc(o.long)}</b>.</span></div>
+        ${me.comment ? `<div class="card same" style="display:block;text-align:left">💬 Your comment is on the big screen:<br><b>“${esc(me.comment)}”</b></div>`
+          : `<div class="card" style="margin-top:1em;text-align:left;padding:1em"><div class="fld"><label for="cm2">💬 Anything else to add? <span style="font-weight:500;color:var(--ink3)">(optional)</span></label><textarea id="cm2" maxlength="160" placeholder="Your comment appears on the big screen"></textarea></div><div class="err" id="ce"></div><button class="btn" id="csend" style="margin-top:.6em">Send comment ▶</button></div>`}</div>`;
+      doneKey = me.comment ? "c" : "n";
+      if (!me.comment) $("#csend").onclick = async () => { const t = $("#cm2").value.trim().slice(0, 160); if (!t) return $("#ce").textContent = "Write a comment first."; $("#csend").disabled = true;
+        try { await be.comment(uid, t); } catch { $("#ce").textContent = "Could not send. Try again."; $("#csend").disabled = false; } };
       return;
     }
     if (!role){
@@ -338,14 +363,18 @@ function Vote(be){
       return;
     }
     b.innerHTML = `<div class="card qc"><h2>What makes it hardest to avoid or stop an antibiotic?</h2><div class="opts">${OPTS.map(o => `<button data-k="${o.k}"><span>${o.ic}</span><span>${esc(o.long)}</span></button>`).join("")}</div>
+      <div class="fld" style="margin-top:1em;text-align:left"><label for="cm">💬 Anything to add? <span style="font-weight:500;color:var(--ink3)">(optional)</span></label><textarea id="cm" maxlength="160" placeholder="Your comment appears on the big screen"></textarea></div>
       <div class="err" id="ve" style="margin-top:.8em"></div><button class="btn" id="send" disabled style="margin-top:.6em">Send ▶</button></div>`;
     b.querySelectorAll("[data-k]").forEach(x => x.onclick = () => { choice = x.dataset.k; b.querySelectorAll("[data-k]").forEach(y => y.classList.toggle("sel", y === x)); $("#send").disabled = false; try { navigator.vibrate && navigator.vibrate(15); } catch {} });
     $("#send").onclick = async () => { if (!choice || sending) return; sending = true; $("#send").disabled = true;
-      try { await be.vote(uid, {name: name.slice(0, 28), role, choice}); setTimeout(confetti, 200); }
+      const cm = ($("#cm").value || "").trim().slice(0, 160);
+      try { await be.vote(uid, {name: name.slice(0, 28), role, choice}); if (cm) await be.comment(uid, cm); setTimeout(confetti, 200); }
       catch { $("#ve").textContent = "Could not send. Check your internet and try again."; $("#send").disabled = false; }
       sending = false; };
   }
-  be.subscribe(v => { D = derive(v); const was = !!me; me = D.people.find(p => p.id === uid) || null; if (!!me !== was || me) draw(); });
+  be.subscribe(v => { D = derive(v); const was = !!me; me = D.people.find(p => p.id === uid) || null;
+    if (me && was && doneKey === (me.comment ? "c" : "n") && $("#sPc")){ $("#sPc").textContent = Math.round(D.all[me.choice] / D.n * 100) + "%"; $("#sN").textContent = D.n; return; }
+    if (!me) doneKey = null; if (!!me !== was || me) draw(); });
   draw();
 }
 
