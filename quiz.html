@@ -373,7 +373,7 @@ async function host(){
       <div class="card podwrap"><div class="kick"><i></i>Challenge complete</div><h1>The <span>winners</span></h1>
         <div class="podium">${top.map((p, i) => p ? `<div class="pd"><div class="nm">${esc(p.name)}</div><div class="sc">${p.score} pts</div><div class="blk" style="background:${col[i]}" data-h="${H[i]}">${lab[i]}</div></div>` : `<div class="pd"></div>`).join("")}</div></div>
       <div class="card rest"><h3>Leaderboard <small style="color:var(--ink3);font-weight:700;font-size:.7em">· press → to finish</small></h3>${rows.slice(3, 10).map((x, i) => `<div class="rw" style="animation-delay:${1.6 + i * .1}s"><i>${x.rank}</i>${avatar(x.name)}<span class="nm2">${esc(x.name)}</span><b>${x.score}</b></div>`).join("") || `<p style="color:var(--ink3)">Thank you for playing!</p>`}
-        <div class="lesson">Don't train the enemy.</div></div></div>`, `<span class="tag ok">${rows.length} players · ${NQ} questions</span>`);
+        <div style="text-align:center;font-weight:800;color:var(--ink2);margin-top:.8em">📜 Your certificate is ready on your phone</div><div class="lesson" style="margin-top:.5em">Don't train the enemy.</div></div></div>`, `<span class="tag ok">${rows.length} players · ${NQ} questions</span>`);
     bindSnd();
     setTimeout(() => document.querySelectorAll(".pd").forEach(d => { const b = d.querySelector(".blk"); if (!b) return; d.classList.add("show"); b.style.height = b.dataset.h; }), 100);
   }
@@ -430,6 +430,136 @@ async function host(){
 /* =========================================================
    PLAYER (phone)
    ========================================================= */
+/* ---------- certificates ---------- */
+const CERT_CSS = `
+.crt{width:1123px;height:794px;position:relative;background:#fff;overflow:hidden;font-family:"Readex Pro","Segoe UI",Arial,sans-serif;color:#1d1f2b;border-radius:18px;box-sizing:border-box}
+.crt *{box-sizing:border-box}
+.crt .frm{position:absolute;inset:34px;border:2px solid #2b2e3c;border-radius:16px}
+.crt .dec{position:absolute;transform:rotate(45deg);border-radius:10px}
+.crt .dots{position:absolute;left:62px;top:58px;display:grid;grid-template-columns:repeat(5,8px);gap:9px}
+.crt .dots i{width:8px;height:8px;border-radius:50%;background:var(--acc);opacity:.22}
+.crt .hd{position:absolute;top:62px;left:0;right:0;text-align:center}
+.crt .hd img{height:66px}
+.crt .ttl{font-size:50px;font-weight:800;letter-spacing:-.02em;margin-top:6px;line-height:1.05}
+.crt .ttl em{font-style:normal;color:var(--acc)}
+.crt .place{display:inline-block;margin-top:10px;background:var(--acc);color:#fff;font-weight:800;font-size:15px;letter-spacing:.16em;padding:5px 16px;border-radius:30px}
+.crt .lft{position:absolute;left:96px;top:calc(var(--top) + 0px);width:560px}
+.crt .k{font-size:13px;font-weight:700;letter-spacing:.2em;color:#5b6070;text-transform:uppercase}
+.crt .nm{font-size:44px;font-weight:800;line-height:1.15;margin:6px 0 12px;color:#1d1f2b;word-break:break-word}
+.crt .ses{display:flex;align-items:center;gap:14px;margin:12px 0 4px}
+.crt .ses .ic{width:46px;height:46px;border-radius:12px;background:#c8102e;display:grid;place-items:center;flex:none}
+.crt .ses b{font-size:28px;font-weight:800;color:#c8102e;line-height:1.1}
+.crt .sub{font-style:italic;color:#5b6070;font-size:17px;margin-bottom:14px}
+.crt .txt{font-size:16.5px;line-height:1.55;color:#3a3e4c}
+.crt .thx{font-size:17px;font-weight:700;color:#1d1f2b;margin-top:14px}
+.crt .rgt{position:absolute;right:96px;top:var(--top);width:320px;background:#f5f6f9;border-radius:16px;padding:18px 20px}
+.crt .bars{display:flex;align-items:flex-end;gap:10px;height:110px;margin:14px 0 6px;border-bottom:2px solid #d9dce4}
+.crt .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.crt .bar span{font-size:11px;font-weight:700;color:#5b6070;font-family:"Courier New",monospace}
+.crt .bar i{display:block;width:100%;border-radius:6px 6px 2px 2px;min-height:6px}
+.crt .ql{display:flex;gap:10px;font-size:11px;color:#8a8f9c;font-weight:700}.crt .ql span{flex:1;text-align:center}
+.crt .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 10px;margin-top:16px}
+.crt .grid b{display:block;font-family:"Courier New",monospace;font-size:21px;font-weight:700;color:#1d1f2b;white-space:nowrap}
+.crt .grid span{font-size:10.5px;letter-spacing:.12em;color:#8a8f9c;font-weight:700}
+.crt .ft{position:absolute;left:96px;right:96px;bottom:56px;display:flex;align-items:flex-end;justify-content:space-between}
+.crt .sig{width:300px;border-top:2px solid #2b2e3c;padding-top:8px;font-size:15px;font-weight:800;line-height:1.35}
+.crt .sig small{display:block;font-weight:500;color:#5b6070;font-size:13px}
+.crt .sig.r{text-align:right;width:340px}
+.crt .seal{text-align:center;font-size:14px;font-weight:700;color:#5b6070;white-space:nowrap;padding:0 10px}
+.crt .seal svg{display:block;margin:0 auto 4px}
+`;
+function certData(o){
+  const tier = o.rank === 1 ? "win" : o.rank <= 3 ? "pod" : "part";
+  const acc = tier === "win" ? "#c58b00" : "#c8102e", acc2 = tier === "win" ? "#8a6100" : "#86091d";
+  const h = o.hist || [], max = 1000;
+  let streak = 0, best = 0; for (let i = 0; i < NQ; i++){ if (h[i] && h[i].ok){ streak++; best = Math.max(best, streak); } else streak = 0; }
+  const title = tier === "win" ? ["Champion", "Certificate"] : tier === "pod" ? ["Certificate of", "Achievement"] : ["Certificate of", "Participation"];
+  const badge = tier === "win" ? "Camp Champion" : tier === "pod" ? "Podium Finisher" : o.nOk >= 4 ? "Enemy Stopper" : o.nOk >= 2 ? "Stewardship Ally" : "Stewardship Recruit";
+  return {tier, acc, acc2, h, max, best, title, badge};
+}
+function certHTML(o){
+  const d = certData(o), dt = new Date().toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"});
+  const place = d.tier === "win" ? "🏆 1ST PLACE" : d.tier === "pod" ? (o.rank === 2 ? "🥈 2ND PLACE" : "🥉 3RD PLACE") : "";
+  const top = place ? 286 : 262;
+  const bars = Array.from({length: NQ}, (_, i) => { const x = d.h[i]; const p = x ? x.pts : 0, ok = x && x.ok;
+    return `<div class="bar"><span>${x ? p : "–"}</span><i style="height:${Math.max(6, p / d.max * 82)}px;background:${ok ? "#15803d" : "#cfd3dc"}"></i></div>`; }).join("");
+  const star = n => { let s = ""; for (let i = 0; i < 48; i++){ const a = i * Math.PI / 24, r = i % 2 ? 46 : 54; s += (i ? "L" : "M") + (60 + r * Math.cos(a)).toFixed(1) + "," + (60 + r * Math.sin(a)).toFixed(1); } return s + "Z"; };
+  const icon = d.tier === "win"
+    ? `<path d="M48 44h24v8a12 12 0 0 1-24 0z" fill="${d.acc}"/><path d="M48 47h-6a6 6 0 0 0 6 8M72 47h6a6 6 0 0 1-6 8" stroke="${d.acc}" stroke-width="3" fill="none"/><rect x="57" y="63" width="6" height="7" fill="${d.acc}"/><rect x="51" y="70" width="18" height="5" rx="2" fill="${d.acc}"/>`
+    : `<path d="M60 42l14 5v10c0 9-6 15-14 19-8-4-14-10-14-19V47z" fill="${d.acc}"/><path d="M53 58l5 5 9-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<div class="crt" style="--acc:${d.acc};--top:${top}px">
+    <div class="dec" style="right:-95px;top:-95px;width:230px;height:230px;background:${d.acc}"></div>
+    <div class="dec" style="right:-60px;top:110px;width:150px;height:150px;background:${d.acc2}"></div>
+    <div class="dec" style="right:30px;top:150px;width:40px;height:40px;background:#16181d;opacity:.12"></div>
+    <div style="position:absolute;left:0;bottom:0;width:44px;height:150px;background:#15803d;border-radius:0 8px 0 0"></div>
+    <div class="dec" style="left:-50px;bottom:-50px;width:110px;height:110px;background:${d.acc}"></div>
+    <div class="frm"></div>
+    <div class="dots">${"<i></i>".repeat(15)}</div>
+    <div class="hd"><img src="${LOGO}" alt="Ministry of Health"><div class="ttl">${d.title[0]} <em>${d.title[1]}</em></div>${place ? `<div class="place">${place}</div>` : ""}</div>
+    <div class="lft">
+      <div class="k">AMS Challenge · Proudly presented to</div>
+      <div class="nm" dir="auto">${esc(o.name || "Participant")}</div>
+      <div class="k">${d.tier === "part" ? "In recognition of taking part in" : "In recognition of outstanding performance in"}</div>
+      <div class="ses"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><b>“Don't Train the Enemy”</b></div>
+      <div class="sub">Antibiotic Optimization — live AMS Challenge</div>
+      <div class="txt">at the antimicrobial stewardship session of Ibra Hospital Pharmacy and Medical Store, Directorate General of Health Services, North Al Sharqiyah Governorate.</div>
+      <div class="thx">${d.tier === "win" ? "Fastest and most accurate in the room — a true antibiotic guardian." : d.tier === "pod" ? "Among the top three — thank you for protecting tomorrow's antibiotics." : "Thank you for helping protect the antibiotics of tomorrow."}</div>
+    </div>
+    <div class="rgt">
+      <div class="k" style="font-size:12px">Challenge performance</div>
+      <div class="bars">${bars}</div><div class="ql">${Array.from({length: NQ}, (_, i) => `<span>Q${i + 1}</span>`).join("")}</div>
+      <div class="grid">
+        <div><b>${o.score.toLocaleString()}</b><span>POINTS</span></div>
+        <div><b>#${o.rank}/${o.of}</b><span>RANK</span></div>
+        <div><b>${o.nOk}/${NQ}</b><span>CORRECT</span></div>
+        <div><b>${Math.round(o.nOk / NQ * 100)}%</b><span>ACCURACY</span></div>
+        <div><b>${d.best}</b><span>BEST STREAK</span></div>
+        <div><b style="font-family:inherit;font-size:13px;white-space:normal;line-height:1.2;color:${d.acc}">${d.badge}</b><span>TITLE</span></div>
+      </div>
+    </div>
+    <div class="ft">
+      <div class="sig">Raya Al Habsi<small>HOD Pharmacy and Medical Store · Ibra Hospital</small></div>
+      <div class="seal"><svg width="100" height="100" viewBox="0 0 120 120"><path d="${star()}" fill="${d.acc}"/><circle cx="60" cy="60" r="44" fill="#fff"/><circle cx="60" cy="60" r="40" fill="none" stroke="${d.acc}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/><g transform="translate(12,4) scale(.8)">${icon}</g><text x="60" y="84" text-anchor="middle" font-size="8" font-weight="800" fill="#1d1f2b" letter-spacing=".8">${d.tier === "win" ? "CHAMPION" : "AMS 2026"}</text></svg>${dt}</div>
+      <div class="sig r">Ibra Hospital Pharmacy and Medical Store<small>DGHS · North Al Sharqiyah Governorate</small></div>
+    </div>
+  </div>`;
+}
+function loadJS(src){ return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function certPDF(o){
+  await Promise.all([loadJS("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"), loadJS("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js")]);
+  const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-12000px;top:0;z-index:-1"; host.innerHTML = certHTML(o); host.firstElementChild.style.borderRadius = "0"; document.body.appendChild(host);
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const cv = await html2canvas(host.firstElementChild, {scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false});
+    const pdf = new jspdf.jsPDF({orientation: "landscape", unit: "px", format: [1123, 794], hotfixes: ["px_scaling"]});
+    pdf.addImage(cv.toDataURL("image/jpeg", .95), "JPEG", 0, 0, 1123, 794);
+    pdf.save("AMS-Challenge-Certificate-" + (o.name || "Participant").replace(/[^\w؀-ۿ]+/g, "-") + ".pdf");
+  } finally { host.remove(); }
+}
+function certOpen(o, auto){
+  if (!document.getElementById("certCss")){ const st = document.createElement("style"); st.id = "certCss"; st.textContent = CERT_CSS + `
+#certOv{position:fixed;inset:0;z-index:100;background:#eef0f5;overflow:auto;padding:18px 14px 40px}
+#certOv .cb{display:flex;gap:12px;margin-bottom:16px}
+#certOv .cb button{border:0;border-radius:22px;padding:.9em 1.4em;font-size:1.1em;font-weight:800;font-family:inherit}
+#certOv .dl{background:#c8102e;color:#fff;flex:1}#certOv .cl{background:#fff;color:#1d1f2b;border:2px solid #dfe2ea!important}
+#certOv .wrap{position:relative;width:100%;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.12)}
+#certOv .wrap .crt{position:absolute;left:0;top:0;transform-origin:0 0}
+#certOv .msg{font-size:.85em;color:#5b6070;margin:.2em 0 .8em;text-align:center}`;
+    document.head.appendChild(st);
+    const f = document.createElement("link"); f.rel = "stylesheet"; f.href = "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700;800&display=swap"; document.head.appendChild(f); }
+  let ov = document.getElementById("certOv"); if (ov) ov.remove();
+  ov = document.createElement("div"); ov.id = "certOv";
+  ov.innerHTML = `<div class="cb"><button class="dl" id="cDl">⬇ Download PDF</button><button class="cl" id="cCl">Close</button></div><div class="msg" id="cMsg"></div><div class="wrap" id="cWrap">${certHTML(o)}</div>`;
+  document.body.appendChild(ov);
+  const fit = () => { const w = $("#cWrap"); if (!w) return; const k = w.clientWidth / 1123; w.style.height = (794 * k) + "px"; w.firstElementChild.style.transform = `scale(${k})`; };
+  fit(); addEventListener("resize", fit);
+  const go = async () => { const b = $("#cDl"); b.disabled = true; b.textContent = "Preparing PDF…";
+    try { await certPDF(o); $("#cMsg").textContent = "✓ Saved — check your Downloads / Files."; } catch(e){ console.error(e); $("#cMsg").textContent = "Could not create the PDF. Take a screenshot of your certificate instead."; }
+    b.disabled = false; b.textContent = "⬇ Download PDF"; };
+  $("#cDl").onclick = go; $("#cCl").onclick = () => { ov.remove(); removeEventListener("resize", fit); };
+  if (auto) setTimeout(go, 900);
+}
+
+let certAuto = false; const hist = [];
 async function player(){
   document.body.classList.add("player");
   const head = right => `<div class="phead"><img src="${LOGO}" alt="Ministry of Health"><div class="who">${right || ""}</div></div>`;
@@ -446,7 +576,7 @@ async function player(){
       ${WAIT}<div class="pbig">Join the <span style="color:var(--red)">AMS Challenge</span></div>
       <p class="pmute">${NQ} questions, ${SECS} seconds each. Correct <b>and fast</b> scores more.</p>
       <div class="fld">ROOM CODE</div><input class="inp" id="rc" maxlength="4" value="${esc(code)}" placeholder="ABCD" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.3em;font-weight:900">
-      <div class="fld">YOUR NAME</div><input class="inp" id="nm" maxlength="20" placeholder="e.g. Aisha Al Habsi" autocomplete="off">
+      <div class="fld">YOUR NAME</div><input class="inp" id="nm" maxlength="20" placeholder="e.g. Raya Al Habsi" autocomplete="off">
       <div class="err" id="er">${esc(err || "")}</div>
       <button class="pbtn" id="jb">Join ▶</button></div></div>`;
     $("#jb").onclick = join; $("#nm").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
@@ -492,6 +622,7 @@ async function player(){
     }
     if (room.state === "reveal"){
       const Q = QS[r], ok = res && res.ok, none = !res || res.opt < 0;
+      if (res && res.pts != null) hist[r] = {pts: res.pts, ok: !!res.ok};
       buzz(ok ? [60, 60, 60] : 250);
       app.innerHTML = `<div class="phone">${head(whoH((r + 1) + "/" + NQ))}<div class="pb"><div class="pres" style="background:${ok ? "var(--ok)" : none ? "var(--ink)" : "var(--red)"}">
         <div class="pbig" style="font-size:2.2em">${none ? "⏱ Time's up" : ok ? "✓ Correct!" : "✗ Not this time"}</div>
@@ -507,8 +638,12 @@ async function player(){
         <div class="pres" style="background:linear-gradient(140deg,#c8102e,#86091d)"><div style="font-weight:800;letter-spacing:.12em;font-size:.8em;opacity:.85">YOUR RESULT</div>
           <div class="pbig" style="font-size:2.4em;margin:.2em 0">${badge}</div>
           <div class="pst"><div><b>#${res.rank}</b><span>RANK</span></div><div><b>${res.score}</b><span>POINTS</span></div><div><b>${res.nOk}/${NQ}</b><span>CORRECT</span></div></div></div>
+        <div class="pcard"><div style="font-weight:800;font-size:1.15em;margin-bottom:.6em">📜 Your certificate is ready</div><button class="pbtn" id="certV">View &amp; download certificate</button></div>
         <div class="pcard"><b style="font-size:1.3em">Don't train the enemy.</b><p class="pmute" style="margin-top:.5em">Clarify the indication · Make the plan visible · Review and act at 48–72 h</p></div></div></div>`;
       if (res.rank <= 3) setTimeout(confetti, 300);
+      const co = {name, rank: res.rank, of: res.of, score: res.score, nOk: res.nOk, hist};
+      $("#certV").onclick = () => certOpen(co, false);
+      if (!certAuto){ certAuto = true; setTimeout(() => certOpen(co, true), 1800); }
     }
   }
   async function answer(r, k){
