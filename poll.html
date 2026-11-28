@@ -240,6 +240,7 @@ function Screen(be){
   addEventListener("pointerdown", unlockAudio, {once: true});
   $("#rst").onclick = () => { const c = document.createElement("div"); c.className = "cfm"; c.innerHTML = `<div>Clear all answers and start the poll again?<br><button id="cy" style="background:#c8102e;color:#fff">Yes, reset</button><button id="cn">Cancel</button></div>`; document.body.appendChild(c);
     $("#cy").onclick = async () => { await be.reset(); c.remove(); }; $("#cn").onclick = () => c.remove(); };
+  addEventListener("message", async e => { if ((e.data || {}).amsp === "reset") { try { await be.reset(); } catch(err){ console.error(err); } } });
 
   const NS = "http://www.w3.org/2000/svg", cur = {}, tgt = {}, cnt = {}, orbit = {}, arriving = new Set();
   OPTS.forEach(o => { cur[o.k] = tgt[o.k] = 38; cnt[o.k] = 0; orbit[o.k] = []; });

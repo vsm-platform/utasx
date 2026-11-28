@@ -764,7 +764,6 @@ function campGo(k){campTimers.forEach(clearTimeout);campTimers=[];const box=$('c
 
 /* ================= NAV ================= */
 const slides=[...document.querySelectorAll('.slide')];let cur=0,step=0;
-slides.forEach((s,i)=>{if(i>0)s.insertAdjacentHTML('beforeend',`<div class="pg">${i+1} / ${slides.length}</div>`);});
 function onEnter(s){
   s.querySelectorAll('[data-count]').forEach(countUp);
   s.querySelectorAll('[data-w]').forEach(m=>{m.style.width='0';setTimeout(()=>m.style.width=m.dataset.w+'%',600);});
@@ -822,6 +821,7 @@ window.addEventListener('message',e=>{const d=e.data||{};
   else if(d.ams==='quizexit')closeQuiz();
   else if(d.ams==='quiznext')quizSend('next');
   else if(d.ams==='quizsound')quizSend('sound');
+  else if(d.ams==='pollreset'){const f=$('pollFrame');if(f&&f.src)post(f.contentWindow,{amsp:'reset'});}
 });
 
 function presenter(){
@@ -835,6 +835,7 @@ function presenter(){
     <div class="lbl">On the projector now</div><div class="frame big" id="fCur"><iframe id="ifCur" src="${BASE}?preview"></iframe></div>
     <div class="lbl" id="lNext" style="margin-top:6px">Next</div><div class="frame small" id="fNext"><iframe id="ifNext" src="${BASE}?preview"></iframe></div>
     <div class="navb"><button id="pvP">◀ Back</button><button id="pvN">Next ▶</button></div>
+    <button id="pvPoll" style="display:none">⟲ Reset the live poll (clear all answers)</button>
     <button id="pvQuiz">🏆 Start the AMS Challenge on the projector</button>
     <button id="pvExit" style="display:none">⟵ Close the challenge and return to the slides</button>
   </section>
@@ -855,7 +856,7 @@ function presenter(){
   const QL={lobby:['Lobby — players are joining','Start question 1 ▶'],question:['Question is running — answer appears when time is up','Show the answer now ▶'],reveal:['Answer shown',''],final:['The winners!','Thank-you screen ▶'],end:['Thank-you screen — closing speech','—']};
   function render(){
     $('pvSlide').textContent=st.quiz?'AMS Challenge':`Slide ${st.cur+1} / ${N}`;
-    $('pvQuiz').style.display=(!st.quiz&&st.cur===N-1)?'':'none';$('pvExit').style.display=st.quiz?'':'none';$('pvP').disabled=!!st.quiz;
+    $('pvQuiz').style.display=(!st.quiz&&st.cur===N-1)?'':'none';$('pvPoll').style.display=(!st.quiz&&slides[st.cur].querySelector('#pollFrame'))?'':'none';$('pvExit').style.display=st.quiz?'':'none';$('pvP').disabled=!!st.quiz;
     if(st.quiz){const q=st.q||{},L=QL[q.state]||['Opening the challenge…','Next ▶'];
       let nb=L[1];if(q.state==='reveal')nb=(q.round<(q.total||5)-1)?`Question ${q.round+2} ▶`:'Show the winners ▶';
       $('pvN').textContent=nb||'Next ▶';
@@ -876,7 +877,7 @@ function presenter(){
   const send=m=>{post(au,m);if(!run&&t0===null&&m.ams!=='hello'){run=true;t0=Date.now();}};
   const fwd=()=>send(st.quiz?{ams:'quiznext'}:{ams:'nav',cmd:'next'}),back=()=>{if(!st.quiz)send({ams:'nav',cmd:'prev'});};
   $('pvN').onclick=fwd;$('pvP').onclick=back;
-  $('pvQuiz').onclick=()=>send({ams:'quiz'});$('pvExit').onclick=()=>{if(confirm('Close the challenge on the projector?'))send({ams:'quizexit'});};
+  $('pvQuiz').onclick=()=>send({ams:'quiz'});$('pvPoll').onclick=()=>{if(confirm('Clear all poll answers and start the poll again?'))post(au,{ams:'pollreset'});};$('pvExit').onclick=()=>{if(confirm('Close the challenge on the projector?'))send({ams:'quizexit'});};
   $('fm').onclick=()=>{fs=Math.max(16,fs-2);$('pvNotes').style.setProperty('--fs',fs+'px');};$('fp').onclick=()=>{fs=Math.min(40,fs+2);$('pvNotes').style.setProperty('--fs',fs+'px');};
   $('pvH').onclick=()=>$('pvHelp').classList.toggle('show');
   $('pvT').onclick=()=>{if(run){acc+=Date.now()-t0;run=false;}else{t0=Date.now();run=true;}};
