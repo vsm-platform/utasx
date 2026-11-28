@@ -72,7 +72,7 @@ body.v-screen{font-size:clamp(10px,.62vw + .3vh,26px);height:100vh;overflow:hidd
 .tape-in{display:inline-flex;gap:3em;padding:.7em 1.2em;animation:tape 70s linear infinite}
 .tape-in span{font-weight:600}.tape-in em{font-style:normal;color:#ff8597;font-weight:800;margin-right:.5em;letter-spacing:.06em;font-size:.85em}
 @keyframes tape{to{transform:translateX(-50%)}}
-.rst{position:fixed;right:.8em;bottom:.8em;opacity:.25;border:0;background:#fff;border-radius:10px;padding:.4em .7em;font-size:.8em;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.1);z-index:5}
+.rst{flex:none;align-self:center;opacity:.55;border:2px solid #e5c3ca;background:#fff;color:var(--red);border-radius:14px;padding:.5em .8em;font-size:.85em;font-weight:800;line-height:1.1;cursor:pointer;margin-left:auto;transition:opacity .2s}.rst small{font-weight:600;color:#6b7280}
 .rst:hover{opacity:1}
 .cfm{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:9}
 .cfm div{background:#fff;border-radius:18px;padding:1.4em;max-width:26em;text-align:center;font-size:1.2em}
@@ -209,6 +209,7 @@ function Screen(be){
     <header class="s-head">
       <div class="ttl"><small>${esc(CONFIG.eventLine)}</small><b>${CONFIG.title}</b></div>
       <div class="mid"><span class="status ${be.live ? "" : "demo"}"><i></i>${be.live ? "Live" : "Demo"}</span><div class="bigc"><b id="cnt">0</b><span>voices</span></div></div>
+      <button class="rst" id="rst" title="Clear all answers">⟲ Reset<br><small>poll</small></button>
       <div class="scan"><div><b>Scan &amp; answer</b><span>Anonymous option<br>One tap</span></div><div class="qr" id="qr"></div></div>
     </header>
     <main class="s-main">
@@ -232,7 +233,7 @@ function Screen(be){
       </div>
     </main>
     <div class="tape"><div class="tape-in" id="tape"></div></div>
-  </div><button class="rst" id="rst">⟲ Reset</button>`;
+  </div>`;
   try { new QRCode($("#qr"), {text: voteURL, width: 256, height: 256, colorDark: "#16181d", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M}); }
   catch { $("#qr").innerHTML = `<span style="font-size:.5em;word-break:break-all">${esc(voteURL)}</span>`; }
   const tips = ["Most pressures are system pressures — the system can help", "Every voice is anonymous unless you add your name", "Doctors, nurses and pharmacists: one team", "Don't train the enemy", "Antibiotics… Wise Use… Better Outcomes"];
