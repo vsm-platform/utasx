@@ -436,11 +436,15 @@ const CERT_CSS = `
 .crt *{box-sizing:border-box}
 .crt .frm{position:absolute;inset:34px;border:2px solid #2b2e3c;border-radius:16px}
 .crt .dec{position:absolute;transform:rotate(45deg);border-radius:10px}
+.crt .camp{position:absolute;left:62px;top:52px;width:148px;height:212px;border-radius:14px;overflow:hidden;transform:rotate(-5deg);box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.crt .camp svg{display:block}
+.crt .camp .stamp{position:absolute;left:0;right:0;bottom:0;height:24px;line-height:24px;text-align:center;background:#16181d;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.14em}
 .crt .dots{position:absolute;left:62px;top:58px;display:grid;grid-template-columns:repeat(5,8px);gap:9px}
 .crt .dots i{width:8px;height:8px;border-radius:50%;background:var(--acc);opacity:.22}
 .crt .hd{position:absolute;top:62px;left:0;right:0;text-align:center}
-.crt .hd img{height:66px}
-.crt .ttl{font-size:50px;font-weight:800;letter-spacing:-.02em;margin-top:6px;line-height:1.05}
+.crt .hd img{height:62px}
+.crt .hd .org{font-size:14.5px;font-weight:700;color:#5b6070;line-height:1.35;margin-top:4px}
+.crt .ttl{font-size:46px;font-weight:800;letter-spacing:-.02em;margin-top:6px;line-height:1.05}
 .crt .ttl em{font-style:normal;color:var(--acc)}
 .crt .place{display:inline-block;margin-top:10px;background:var(--acc);color:#fff;font-weight:800;font-size:15px;letter-spacing:.16em;padding:5px 16px;border-radius:30px}
 .crt .lft{position:absolute;left:96px;top:calc(var(--top) + 0px);width:560px}
@@ -480,7 +484,7 @@ function certData(o){
 function certHTML(o){
   const d = certData(o), dt = new Date().toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"});
   const place = d.tier === "win" ? "🏆 1ST PLACE" : d.tier === "pod" ? (o.rank === 2 ? "🥈 2ND PLACE" : "🥉 3RD PLACE") : "";
-  const top = place ? 286 : 262;
+  const top = place ? 318 : 292;
   const bars = Array.from({length: NQ}, (_, i) => { const x = d.h[i]; const p = x ? x.pts : 0, ok = x && x.ok;
     return `<div class="bar"><span>${x ? p : "–"}</span><i style="height:${Math.max(6, p / d.max * 82)}px;background:${ok ? "#15803d" : "#cfd3dc"}"></i></div>`; }).join("");
   const star = n => { let s = ""; for (let i = 0; i < 48; i++){ const a = i * Math.PI / 24, r = i % 2 ? 46 : 54; s += (i ? "L" : "M") + (60 + r * Math.cos(a)).toFixed(1) + "," + (60 + r * Math.sin(a)).toFixed(1); } return s + "Z"; };
@@ -494,15 +498,25 @@ function certHTML(o){
     <div style="position:absolute;left:0;bottom:0;width:44px;height:150px;background:#15803d;border-radius:0 8px 0 0"></div>
     <div class="dec" style="left:-50px;bottom:-50px;width:110px;height:110px;background:${d.acc}"></div>
     <div class="frm"></div>
-    <div class="dots">${"<i></i>".repeat(15)}</div>
-    <div class="hd"><img src="${LOGO}" alt="Ministry of Health"><div class="ttl">${d.title[0]} <em>${d.title[1]}</em></div>${place ? `<div class="place">${place}</div>` : ""}</div>
+    <div class="camp" style="background:${d.tier === "win" ? "#c58b00" : "#c8102e"}"><svg width="148" height="212" viewBox="0 0 700 1003">
+      <circle cx="600" cy="120" r="150" fill="#fff" opacity=".12"/><circle cx="60" cy="820" r="210" fill="#fff" opacity=".12"/>
+      <text x="350" y="150" text-anchor="middle" fill="#fff" font-size="54" font-weight="800" letter-spacing="10">TRAINING CAMP</text>
+      <rect x="150" y="300" width="400" height="22" rx="11" fill="#fff"/><rect x="120" y="262" width="44" height="98" rx="12" fill="#fff"/><rect x="536" y="262" width="44" height="98" rx="12" fill="#fff"/>
+      <path d="M250 320 C240 380 255 410 285 430" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M450 320 C460 380 445 410 415 430" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <rect x="230" y="420" width="240" height="320" rx="120" fill="#fff"/><rect x="245" y="465" width="210" height="26" rx="8" fill="#16181d"/>
+      <circle cx="305" cy="530" r="14" fill="#16181d"/><circle cx="395" cy="530" r="14" fill="#16181d"/>
+      <path d="M310 590 Q350 615 390 590" stroke="#16181d" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M290 660 C320 630 350 690 380 660 S420 640 420 660" stroke="#c8102e" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M300 740 L285 800" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M400 740 L415 800" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+      <rect x="120" y="805" width="460" height="12" rx="6" fill="#fff" opacity=".4"/><rect x="0" y="893" width="700" height="110" fill="#16181d"/><text x="350" y="965" text-anchor="middle" fill="#fff" font-size="50" font-weight="800" letter-spacing="8">CAMP CLOSED ✓</text></svg></div>
+    <div class="hd"><img src="${LOGO}" alt="Ministry of Health"><div class="org">Ibra Hospital<br>Pharmacy and Medical Store Department</div><div class="ttl">${d.title[0]} <em>${d.title[1]}</em></div>${place ? `<div class="place">${place}</div>` : ""}</div>
     <div class="lft">
       <div class="k">AMS Challenge · Proudly presented to</div>
       <div class="nm" dir="auto">${esc(o.name || "Participant")}</div>
       <div class="k">${d.tier === "part" ? "In recognition of taking part in" : "In recognition of outstanding performance in"}</div>
       <div class="ses"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><b>“Don't Train the Enemy”</b></div>
       <div class="sub">Antibiotic Optimization — live AMS Challenge</div>
-      <div class="txt">at the antimicrobial stewardship session of Ibra Hospital Pharmacy and Medical Store, Directorate General of Health Services, North Al Sharqiyah Governorate.</div>
+      <div class="txt">at the antimicrobial stewardship session organised by the Pharmacy and Medical Store Department, Ibra Hospital.</div>
       <div class="thx">${d.tier === "win" ? "Fastest and most accurate in the room — a true antibiotic guardian." : d.tier === "pod" ? "Among the top three — thank you for protecting tomorrow's antibiotics." : "Thank you for helping protect the antibiotics of tomorrow."}</div>
     </div>
     <div class="rgt">
@@ -518,9 +532,9 @@ function certHTML(o){
       </div>
     </div>
     <div class="ft">
-      <div class="sig">Raya Al Habsi<small>HOD Pharmacy and Medical Store · Ibra Hospital</small></div>
+      <div class="sig" style="width:340px">Pharmacy and Medical Store<small>Ibra Hospital</small></div>
       <div class="seal"><svg width="100" height="100" viewBox="0 0 120 120"><path d="${star()}" fill="${d.acc}"/><circle cx="60" cy="60" r="44" fill="#fff"/><circle cx="60" cy="60" r="40" fill="none" stroke="${d.acc}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/><g transform="translate(12,4) scale(.8)">${icon}</g><text x="60" y="84" text-anchor="middle" font-size="8" font-weight="800" fill="#1d1f2b" letter-spacing=".8">${d.tier === "win" ? "CHAMPION" : "AMS 2026"}</text></svg>${dt}</div>
-      <div class="sig r">Ibra Hospital Pharmacy and Medical Store<small>DGHS · North Al Sharqiyah Governorate</small></div>
+      <div style="width:340px"></div>
     </div>
   </div>`;
 }
