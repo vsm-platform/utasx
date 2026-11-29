@@ -315,6 +315,21 @@ body.presenter #viewport,body.presenter #hud,body.presenter #notes,body.presente
 #pv .fs{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 #pvHelp{position:fixed;inset:60px 0 0 0;background:rgba(17,19,24,.97);display:none;align-items:center;justify-content:center;z-index:5;text-align:center;font-size:22px;line-height:1.7}
 #pvHelp.show{display:flex}
+#rcode{position:fixed;right:18px;bottom:70px;z-index:70;display:flex;gap:14px;align-items:center;background:#fff;border:3px solid #c8102e;border-radius:18px;padding:12px 18px 12px 12px;box-shadow:0 12px 30px rgba(0,0,0,.18);font-family:inherit}
+#rcode .rq{width:150px;height:150px}#rcode .rq img,#rcode .rq canvas{width:150px!important;height:150px!important}
+#rcode small{display:block;font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6b7280}
+#rcode b{display:block;font-size:54px;letter-spacing:.12em;color:#c8102e;line-height:1.05}
+#rcode span{display:block;font-size:13px;color:#4b5563;max-width:260px;word-break:break-all}#rcode em{display:block;font-size:12px;color:#9ca3af;margin-top:4px}
+#rjoin{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#111318;padding:20px}
+.rjc{background:#1b1e25;border-radius:22px;padding:30px 26px;text-align:center;max-width:420px;width:100%;color:#e9eaee;border-top:5px solid #c8102e}
+.rjc img{height:56px;background:#fff;border-radius:10px;padding:6px 10px}.rjc h1{font-size:30px;margin:14px 0 6px;color:#fff}.rjc p{color:#b6bac4;margin:0 0 16px;line-height:1.5}.rjc small{color:#8a8f9c}.rjc b{color:#fff}
+#rjIn{width:100%;box-sizing:border-box;font-size:44px;font-weight:900;letter-spacing:.3em;text-align:center;padding:12px;border-radius:14px;border:2px solid #3a3f4b;background:#111318;color:#fff;text-transform:uppercase}
+#rjIn:focus{outline:none;border-color:#c8102e}
+#rjGo{width:100%;margin-top:12px;font-size:22px;font-weight:800;padding:14px;border:0;border-radius:14px;background:#c8102e;color:#fff;font-family:inherit}
+#rjMsg{min-height:22px;margin-top:10px;color:#fca5a5}
+#rTaken{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#f59e0b;color:#111;padding:10px 16px;border-radius:12px;font-weight:800;z-index:9}
+@media (max-width:820px){#pv{grid-template-rows:auto 1fr}#pv header{flex-wrap:wrap;gap:8px;padding:8px 10px;font-size:14px}#pv header .sp{display:none}#pvTimer{font-size:22px}
+ #pv main{display:flex;flex-direction:column;overflow:auto;padding:10px;gap:12px}#pv .frame.small,#lNext{display:none!important}#pv .frame{flex:none;width:100%}#pv .left{flex:none}#pv .right{flex:none;min-height:60vh}#pvNotes{overflow:visible}#pv main{padding-bottom:96px}#pv .navb{position:fixed;left:0;right:0;bottom:0;z-index:4;background:#111318;padding:10px 12px;margin:0;box-shadow:0 -6px 18px rgba(0,0,0,.4)}}
 #pvHelp b,#pv b{color:#fff}
 </style>
 </head>
@@ -722,7 +737,7 @@ body.presenter #viewport,body.presenter #hud,body.presenter #notes,body.presente
 
 </div></div>
 <div id="notes"></div>
-<div id="hud"><button id="prev">‹</button><span id="count" style="font-size:14px;color:#555;min-width:56px;text-align:center"></span><button id="next">›</button><button id="pbtn" title="Presenter view (P)">🖥</button><button id="nbtn" title="Notes (N)">✎</button><button id="fbtn" title="Fullscreen (F)">⛶</button></div>
+<div id="hud"><button id="prev">‹</button><span id="count" style="font-size:14px;color:#555;min-width:56px;text-align:center"></span><button id="next">›</button><button id="rbtn" title="Remote control from another device (R)">📡</button><button id="pbtn" title="Presenter view (P)">🖥</button><button id="nbtn" title="Notes (N)">✎</button><button id="fbtn" title="Fullscreen (F)">⛶</button></div>
 
 <script>
 {
@@ -732,7 +747,7 @@ const QUIZ_URL = "https://vsm-platform.github.io/utasx/quiz.html";     // AMS Ch
 /* ============================================ */
 
 const $=id=>document.getElementById(id);
-const QP=new URLSearchParams(location.search),PREVIEW=QP.has('preview'),PRESENTER=QP.has('presenter');
+const QP=new URLSearchParams(location.search),PREVIEW=QP.has('preview'),REMOTE=QP.has('remote'),PRESENTER=QP.has('presenter')||REMOTE;
 if(PREVIEW)document.body.classList.add('preview');
 
 /* chapter tracker in headers */
@@ -830,13 +845,14 @@ function prev(){if(quizOn)return;const s=slides[cur],n=+(s.dataset.steps||0);if(
 const toggleFS=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();};
 document.addEventListener('keydown',e=>{if(e.target.isContentEditable||PREVIEW||PRESENTER)return;
   if(e.key==='p'||e.key==='P'){openPresenter();return;}
+  if(e.key==='r'||e.key==='R'){startRemote();return;}
   if(e.key==='Escape'&&quizOn){closeQuiz();return;}
   if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
   else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
   else if(e.key==='n'||e.key==='N')$('notes').classList.toggle('show');
   else if(e.key==='f'||e.key==='F')toggleFS();});
-$('prev').onclick=prev;$('next').onclick=next;$('pbtn').onclick=()=>openPresenter();$('nbtn').onclick=()=>$('notes').classList.toggle('show');$('fbtn').onclick=toggleFS;
+$('prev').onclick=prev;$('next').onclick=next;$('pbtn').onclick=()=>openPresenter();$('rbtn').onclick=()=>startRemote();$('nbtn').onclick=()=>$('notes').classList.toggle('show');$('fbtn').onclick=toggleFS;
 let tx=null;document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
 document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)(dx<0?next:prev)();tx=null;});
 window.addEventListener('message',e=>{const d=e.data||{};if(d.ams==='key'){if(['ArrowRight','PageDown',' ','Enter'].includes(d.key))next();else if(['ArrowLeft','PageUp'].includes(d.key))prev();}});
@@ -845,7 +861,7 @@ window.addEventListener('message',e=>{const d=e.data||{};if(d.ams==='key'){if(['
 let remote=null,quizOn=false,quizState=null;
 const BASE=location.href.split(/[?#]/)[0];
 function post(w,m){try{w&&w.postMessage(m,'*');}catch(e){}}
-function sync(){if(PREVIEW||PRESENTER)return;post(remote,{ams:'state',cur,step,quiz:quizOn,q:quizState});}
+function sync(){if(PREVIEW||PRESENTER)return;const m={ams:'state',cur,step,quiz:quizOn,q:quizState};post(remote,m);rSync(m);}
 function openPresenter(){const w=window.open(BASE+'?presenter#'+(cur+1),'amsPresenter','popup,width=1366,height=800');if(w){remote=w;}else alert('Please allow pop-ups for this page to open the presenter view.');}
 function openQuiz(){if(quizOn)return;quizOn=true;quizState=null;const d=document.createElement('div');d.id='quizLayer';
   d.innerHTML=`<iframe src="${QUIZ_URL}?host" allow="autoplay; fullscreen"></iframe>`;document.body.appendChild(d);sync();}
@@ -858,7 +874,10 @@ window.addEventListener('message',e=>{const d=e.data||{};
   const lay=$('quizLayer');
   if(d.amsq==='state'&&lay&&e.source===lay.querySelector('iframe').contentWindow){quizState=d;sync();return;}
   if(!d.ams)return;
-  if(['hello','nav','quiz','quizexit','quiznext','quizsound'].includes(d.ams))remote=e.source;
+  if(['hello','nav','quiz','quizexit','quiznext','quizsound','pollreset'].includes(d.ams))remote=e.source;
+  onCmd(d);
+});
+function onCmd(d){
   if(d.ams==='hello')sync();
   else if(d.ams==='nav'){if(d.cmd==='next')next();else if(d.cmd==='prev')prev();else if(d.cmd==='goto')go(d.n);}
   else if(d.ams==='quiz')openQuiz();
@@ -866,11 +885,43 @@ window.addEventListener('message',e=>{const d=e.data||{};
   else if(d.ams==='quiznext')quizSend('next');
   else if(d.ams==='quizsound')quizSend('sound');
   else if(d.ams==='pollreset'){const f=$('pollFrame');if(f&&f.src)post(f.contentWindow,{amsp:'reset'});}
-});
+}
 
-function presenter(){
+/* ---------- remote control through Firebase (projector side) ---------- */
+const FB={apiKey:"AIzaSyDKVw0oMUqD5iaQBQM9aT0zRGE3b1LxXw8",authDomain:"utasx-f7719.firebaseapp.com",databaseURL:"https://utasx-f7719-default-rtdb.europe-west1.firebasedatabase.app",projectId:"utasx-f7719",storageBucket:"utasx-f7719.firebasestorage.app",messagingSenderId:"1026974496932",appId:"1:1026974496932:web:0cde5f783b04ca1ead4e31"};
+function loadJS(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+let fbdb=null;
+async function fbInit(){if(fbdb)return fbdb;await loadJS('https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js');await loadJS('https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js');
+  if(!firebase.apps.length)firebase.initializeApp(FB);fbdb=firebase.database();return fbdb;}
+let rcode=null,rref=null,rLast=0;
+function rSync(m){if(!rref)return;rLast=Date.now();rref.child('state').set({cur:m.cur,step:m.step,quiz:!!m.quiz,q:m.q||null,hb:Date.now()}).catch(()=>{});}
+function codeBox(show){let b=$('rcode');if(!show){if(b)b.remove();return;}
+  if(!b){b=document.createElement('div');b.id='rcode';document.body.appendChild(b);}
+  const url=location.href.split(/[?#]/)[0]+'?remote='+rcode;
+  b.innerHTML=`<div class="rq" id="rqr"></div><div><small>Remote control</small><b>${rcode}</b><span>Open on your device:<br>${location.href.split(/[?#]/)[0].replace(/^https?:\/\//,'')}?remote</span><em>R = hide</em></div>`;
+  loadJS('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(()=>{try{new QRCode($('rqr'),{text:url,width:150,height:150,correctLevel:QRCode.CorrectLevel.M});}catch(e){}}).catch(()=>{});}
+async function startRemote(){
+  if(PREVIEW||PRESENTER)return;
+  if(rcode){codeBox(!$('rcode'));return;}
+  try{await fbInit();}catch(e){alert('Remote control needs an internet connection.');return;}
+  let c=null;try{c=sessionStorage.getItem('amsRcode');}catch(e){}
+  if(!c){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';c=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');}
+  rcode=c;try{sessionStorage.setItem('amsRcode',c);}catch(e){}
+  rref=fbdb.ref('amsr/'+rcode);
+  try{await rref.child('cmd').remove();await rref.update({created:firebase.database.ServerValue.TIMESTAMP});}
+  catch(e){alert('Could not reach the database. Check the internet and the Firebase rule for "amsr".');rref=null;rcode=null;return;}
+  rref.child('cmd').on('child_added',s=>{const m=s.val();s.ref.remove().catch(()=>{});if(m&&m.ams)onCmd(m);});
+  let had=false;rref.child('ctl').on('value',s=>{const v=s.val();if(v&&!had){had=true;codeBox(false);}if(!v)had=false;});
+  codeBox(true);sync();
+  setInterval(()=>{if(Date.now()-rLast>2500)sync();},3000);
+}
+try{if(!PREVIEW&&!PRESENTER&&sessionStorage.getItem('amsRcode'))setTimeout(startRemote,600);}catch(e){}
+
+function presenter(tr){
   document.body.classList.add('presenter');document.title='Presenter view — Don\'t Train the Enemy';
   const N=slides.length,au=window.opener;
+  const T=tr||{has:!!au,send:m=>post(au,m),hello:()=>post(au,{ams:'hello'}),alive:()=>au&&!au.closed,
+    sub:f=>window.addEventListener('message',e=>{const d=e.data||{};if(d.ams==='state'&&e.source===au)f(d);})};
   const title=i=>{const s=slides[i],h=s.querySelector('h1,h2');if(h)return h.textContent.replace(/\s+/g,' ').trim();const k=s.querySelector('.hdr .k');return k?k.textContent.replace(/Chapter \d/,'').trim():'Slide '+(i+1);};
   const pv=document.createElement('div');pv.id='pv';
   pv.innerHTML=`<header><b style="color:#fff">Presenter view</b><span class="pill" id="pvSlide">–</span><span class="pill off" id="pvLink">● Connecting…</span><span class="sp"></span>
@@ -889,7 +940,7 @@ function presenter(){
    2. Control everything from <b>this window</b> on your laptop:<br>→ / Space / PageDown = next · ← / PageUp = back · clickers work too<br>
    3. On the last slide, press <b>Start the AMS Challenge</b> — it opens on the projector; → moves the challenge on.<br><br><button onclick="this.closest('#pvHelp').classList.remove('show')">Got it</button></div></div>`;
   document.body.appendChild(pv);
-  if(!au){$('pvLink').textContent='● Not linked — open this view from the presentation (press P)';$('pvLink').className='pill off';}
+  if(!T.has){$('pvLink').textContent='● Not linked — open this view from the presentation (press P)';$('pvLink').className='pill off';}
   let st={cur:0,step:0,quiz:false},last=0,t0=null,acc=0,run=false,fs=24;
   const ifC=$('ifCur'),ifN=$('ifNext');
   const nextOf=(c,k)=>{const n=+(slides[c].dataset.steps||0);return n&&k<n-1?{cur:c,step:k+1}:c<N-1?{cur:c+1,step:0}:null;};
@@ -916,12 +967,12 @@ function presenter(){
     const now=[...$('pvNotes').querySelectorAll(`p[data-k="${st.step}"]`)];now.forEach(x=>x.classList.add('now'));
     if(now[0])now[0].scrollIntoView({block:'center',behavior:'smooth'});else $('pvNotes').scrollTop=0;
     showFrames();}
-  window.addEventListener('message',e=>{const d=e.data||{};if(d.ams!=='state'||e.source!==au)return;last=Date.now();
+  T.sub(d=>{last=Date.now();
     const ch=d.cur!==st.cur||d.step!==st.step||d.quiz!==st.quiz||JSON.stringify(d.q)!==JSON.stringify(st.q);st=d;if(ch)render();});
-  const send=m=>{post(au,m);if(!run&&t0===null&&m.ams!=='hello'){run=true;t0=Date.now();}};
+  const send=m=>{T.send(m);if(!run&&t0===null&&m.ams!=='hello'){run=true;t0=Date.now();}};
   const fwd=()=>send(st.quiz?{ams:'quiznext'}:{ams:'nav',cmd:'next'}),back=()=>{if(!st.quiz)send({ams:'nav',cmd:'prev'});};
   $('pvN').onclick=fwd;$('pvP').onclick=back;
-  $('pvQuiz').onclick=()=>send({ams:'quiz'});$('pvPoll').onclick=()=>{if(confirm('Clear all poll answers and start the poll again?'))post(au,{ams:'pollreset'});};$('pvExit').onclick=()=>{if(confirm('Close the challenge on the projector?'))send({ams:'quizexit'});};
+  $('pvQuiz').onclick=()=>send({ams:'quiz'});$('pvPoll').onclick=()=>{if(confirm('Clear all poll answers and start the poll again?'))T.send({ams:'pollreset'});};$('pvExit').onclick=()=>{if(confirm('Close the challenge on the projector?'))send({ams:'quizexit'});};
   $('fm').onclick=()=>{fs=Math.max(16,fs-2);$('pvNotes').style.setProperty('--fs',fs+'px');};$('fp').onclick=()=>{fs=Math.min(40,fs+2);$('pvNotes').style.setProperty('--fs',fs+'px');};
   $('pvH').onclick=()=>$('pvHelp').classList.toggle('show');
   $('pvT').onclick=()=>{if(run){acc+=Date.now()-t0;run=false;}else{t0=Date.now();run=true;}};
@@ -929,19 +980,40 @@ function presenter(){
   document.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&e.key===' ')e.preventDefault();
     if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(e.key)){e.preventDefault();fwd();}
     else if(['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(e.key)){e.preventDefault();back();}});
-  setInterval(()=>{post(au,{ams:'hello'});
-    const ok=au&&!au.closed&&Date.now()-last<4000;if(au){$('pvLink').textContent=ok?'● Linked to the projector':'● Not linked — is the presentation open?';$('pvLink').className='pill '+(ok?'ok':'off');}
+  setInterval(()=>{T.hello&&T.hello();
+    const ok=T.alive()&&Date.now()-last<(T.remote?9000:4000);if(T.has){$('pvLink').textContent=ok?'● Linked to the projector'+(T.remote?' · '+T.remote:''):'● Not linked — is the presentation open?';$('pvLink').className='pill '+(ok?'ok':'off');}
     const ms=acc+(run?Date.now()-t0:0),m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;$('pvTimer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('pvTimer').classList.toggle('late',m>=20);
     $('pvClock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});},500);
-  post(au,{ams:'hello'});render();
+  T.hello&&T.hello();render();
   let seen=null;try{seen=localStorage.getItem("amsPvHelp");}catch(e){}
   if(!seen){$('pvHelp').classList.add('show');try{localStorage.setItem('amsPvHelp','1');}catch(e){}}
+}
+function remoteJoin(){
+  document.body.classList.add('presenter');document.title='Remote control — Don\'t Train the Enemy';
+  const j=document.createElement('div');j.id='rjoin';
+  let c=(QP.get('remote')||'').toUpperCase();if(!c){try{c=localStorage.getItem('amsRjoin')||'';}catch(e){}}
+  j.innerHTML=`<div class="rjc"><img src="${document.querySelector('.hdr img').src}" alt=""><h1>Remote control</h1><p>Enter the 4-letter code shown on the projector<br><small>(press <b>R</b> on the presentation laptop to show it)</small></p>
+    <input id="rjIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${c}" placeholder="CODE"><button id="rjGo">Connect ▶</button><div id="rjMsg"></div></div>`;
+  document.body.appendChild(j);const inp=$('rjIn'),msg=$('rjMsg');inp.focus();
+  inp.addEventListener('input',()=>{inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});$('rjGo').onclick=go;
+  async function go(){const code=inp.value.trim();if(code.length!==4){msg.textContent='The code has 4 characters.';return;}
+    msg.textContent='Connecting…';$('rjGo').disabled=true;
+    try{await fbInit();const r=fbdb.ref('amsr/'+code);const s=await r.child('created').once('value');
+      if(!s.exists()){msg.textContent='Code not found. Check the code on the projector.';$('rjGo').disabled=false;return;}
+      const me=Math.random().toString(36).slice(2,9);const ctl=r.child('ctl');await ctl.set({id:me,ts:firebase.database.ServerValue.TIMESTAMP});ctl.onDisconnect().remove();
+      try{localStorage.setItem('amsRjoin',code);}catch(e){}
+      j.remove();
+      presenter({has:true,remote:code,send:m=>r.child('cmd').push(m),alive:()=>true,
+        sub:f=>r.child('state').on('value',x=>{const v=x.val();if(v)f({ams:'state',cur:v.cur,step:v.step,quiz:!!v.quiz,q:v.q||null});})});
+      ctl.on('value',x=>{const v=x.val();if(v&&v.id!==me&&!$('rTaken')){const b=document.createElement('div');b.id='rTaken';b.innerHTML='Another device took control. <button onclick="location.reload()">Take back</button>';document.body.appendChild(b);}});
+    }catch(e){console.error(e);msg.textContent='Could not connect. Check the internet connection.';$('rjGo').disabled=false;}}
 }
 const QUIZ_NOTES="<p class=\"cue\">The challenge is on the projector. Use \u2192 / Space or the big button.</p><p>Please scan the QR code and enter your name\u2026 <b>Ready? Let's start!</b></p><p>After each answer, read the short fact on the screen in one sentence.</p><p>Congratulations to our winners! <b>Read 3rd, 2nd, then 1st.</b></p><p class=\"cue\">Final closing speech \u2014 on the Thank-you screen</p><p>Antibiotics are one of the most valuable resources in modern medicine, but their effectiveness is not guaranteed forever.</p><p><b>Every prescription matters. Every dose matters. Every intervention matters.</b></p><p>As doctors, nurses and pharmacists, we may have different responsibilities, but we share the same patient and the same goal. Let us work together to protect our patients today and preserve effective antibiotics for tomorrow.</p><p><b>Treat the patient. Protect the antibiotic. Don't train the enemy.</b></p><p>Thank you.</p>";
 const fit=()=>{$('stage').style.transform=`scale(${Math.min(innerWidth/1600,innerHeight/900)})`;};
 addEventListener('resize',fit);fit();
 window.go=go;window.next=next;
-if(PRESENTER)presenter();else go(PREVIEW?0:Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+if(REMOTE)remoteJoin();else if(PRESENTER)presenter();else go(PREVIEW?0:Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
 }
 </script>
 </body>
