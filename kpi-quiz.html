@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تحدي المؤشرات — من البيانات إلى الأثر</title>
+<meta name="theme-color" content="#0A2540">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{--red:#0A2540;--red2:#071a2e;--acc:#00A88F;--acc2:#00D4B2;--warn:#E8734A;--redbg:#e7f7f4;--ink:#0f1b2b;--ink2:#45526a;--ink3:#8592a6;--line:#e3e8ef;--bg:#f3f6f9;--ok:#15803d;--okbg:#e9f7ef;
+  --a0:#E8734A;--a1:#1d4ed8;--a2:#00A88F;--a3:#7c3aed;--font:"Readex Pro","Segoe UI",Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+[hidden]{display:none!important}
+.card{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 34px rgba(10,37,64,.08)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;border:0;border-radius:16px;padding:.8em 1.5em;font-weight:700;background:var(--acc);color:#fff;font-size:1.15em;box-shadow:0 10px 24px -10px rgba(0,168,143,.8);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.kick{display:inline-flex;align-items:center;gap:.6em;font-weight:700;color:var(--acc);font-size:.95em}
+.kick i{width:.6em;height:.6em;border-radius:50%;background:var(--acc);animation:ping 1.6s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(0,168,143,.5)}80%,100%{box-shadow:0 0 0 .6em rgba(0,168,143,0)}}
+.flash{position:fixed;inset:0;z-index:50;pointer-events:none;animation:flash .6s forwards}
+@keyframes flash{from{opacity:.5}to{opacity:0}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.pill{display:inline-flex;align-items:center;gap:.45em;background:#fff;border:1px solid var(--line);border-radius:99px;padding:.3em .3em .3em .8em;font-weight:600;animation:popin .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes popin{from{transform:scale(.3);opacity:0}}
+.av{width:1.9em;height:1.9em;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:.8em;flex:none}
+
+/* ===== HOST ===== */
+body.host{height:100vh;overflow:hidden;font-size:clamp(12px,.78vw + .42vh,32px)}
+.hs{height:100vh;padding:1.1em 1.4em;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1em;position:relative}
+.hbar{display:flex;align-items:center;gap:1em}
+.hbar img{height:3.2em}
+.hbar .t{font-weight:700;font-size:1.25em}.hbar .t span{color:var(--acc)}
+.hbar .r{margin-inline-start:auto;display:flex;gap:.6em;align-items:center}
+.tag{font-weight:600;font-size:.85em;padding:.45em .9em;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.tag.red{background:var(--red);color:#fff;border-color:var(--red)}.tag.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.snd{border:1px solid var(--line);background:#fff;border-radius:99px;padding:.35em .8em;font-weight:600;font-size:.85em}
+.snd.off{opacity:.45}
+/* lobby */
+.lobby{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.2em;min-height:0}
+.lb-l{padding:2em 2.4em;display:flex;flex-direction:column;gap:1.1em;position:relative;overflow:hidden}
+.lb-l h1{font-size:4em;line-height:1.1;margin:.1em 0 0;font-weight:700}
+.lb-l h1 em{font-style:normal;color:var(--acc);display:block}
+.lb-l .lead{font-size:1.35em;color:var(--ink2);margin:0;max-width:30em;line-height:1.55}
+.lb-l .lead b{color:var(--ink)}
+.join{display:flex;align-items:center;gap:1.4em;background:var(--red);color:#fff;border-radius:22px;padding:1em;margin-top:auto}
+.join #qr{width:11em;height:11em;background:#fff;border-radius:14px;padding:.5em;flex:none}
+.join #qr img,.join #qr canvas{width:100%!important;height:100%!important}
+.join .lbl{font-weight:600;font-size:.95em;opacity:.8}
+.join .code{font-size:4.2em;font-weight:700;letter-spacing:.14em;line-height:1.1;direction:ltr;text-align:right}
+.join .url{font-size:.85em;opacity:.75;word-break:break-all;direction:ltr;text-align:right}
+.lb-r{padding:1.4em 1.6em;display:flex;flex-direction:column;min-height:0}
+.lb-r h3{margin:0;display:flex;align-items:baseline;gap:.5em;font-size:1.2em}
+.lb-r h3 b{font-size:3em;color:var(--acc);line-height:1}
+.crew{display:flex;flex-wrap:wrap;gap:.5em;align-content:flex-start;margin-top:1em;overflow:hidden;flex:1}
+.bug{position:absolute;left:-1em;bottom:-1em;width:20em;opacity:.07;pointer-events:none}
+/* question */
+.qv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr) auto;gap:1em;min-height:0}
+.ill{grid-row:1;padding:1.2em;display:flex;flex-direction:column;gap:.8em;min-height:0}
+.ill svg.art{flex:1;min-height:0;width:100%}
+.situ{font-size:1.25em;line-height:1.55;color:var(--ink2);margin:0}
+.situ b{color:var(--ink)}
+.qbox{padding:1.4em 1.6em;display:flex;flex-direction:column;gap:1em;min-height:0}
+.qtop{display:flex;align-items:center;gap:1.2em}
+.timer{width:7.5em;height:7.5em;position:relative;flex:none}
+.timer svg{width:100%;height:100%}
+.timer .bg{fill:none;stroke:#eef0f3;stroke-width:9}
+.timer .fg{fill:none;stroke:var(--acc);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .1s linear}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:2.4em;font-weight:700}
+.timer.low b{color:var(--warn);animation:beat .5s infinite alternate}
+.timer.low .fg{stroke:var(--warn)}
+@keyframes beat{to{transform:scale(1.15)}}
+.qq{font-size:2.2em;font-weight:700;line-height:1.3}
+.dec{margin-inline-start:auto;text-align:left}.dec b{display:block;font-size:2.6em;font-weight:700;line-height:1;direction:ltr}.dec span{font-size:.95em;font-weight:600;color:var(--ink3)}
+.fact{background:var(--redbg);border-inline-start:6px solid var(--acc);border-radius:14px;padding:1em 1.2em;font-size:1.2em;line-height:1.55;animation:popin .5s}
+.fact small{display:block;color:var(--ink3);font-size:.75em;margin-top:.4em}
+.top5{display:flex;flex-wrap:wrap;gap:.5em}
+.top5 .pill b{color:var(--acc);margin-inline-start:.3em}
+.opts{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:.8em}
+.opt{position:relative;border-radius:18px;color:#fff;padding:1em 1.3em;display:flex;align-items:center;gap:.9em;font-size:1.35em;font-weight:600;line-height:1.35;overflow:hidden;min-height:4.2em;animation:optin .5s cubic-bezier(.2,.9,.2,1) both}
+.opt:nth-child(2){animation-delay:.08s}.opt:nth-child(3){animation-delay:.16s}.opt:nth-child(4){animation-delay:.24s}
+@keyframes optin{from{opacity:0;transform:translateY(20px)}}
+.opt .sh{width:1.9em;height:1.9em;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none;font-size:.95em}
+.opt .tx{position:relative;z-index:1;flex:1}
+.opt .bar{position:absolute;inset-inline-start:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.2);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.opt .pc{position:relative;z-index:1;font-size:1.3em;font-weight:700;margin-inline-start:auto;direction:ltr}
+.o0{background:var(--a0)}.o1{background:var(--a1)}.o2{background:var(--a2)}.o3{background:var(--a3)}
+.rev .opt{opacity:.3;filter:saturate(.4)}
+.rev .opt.ok{opacity:1;filter:none;box-shadow:0 0 0 5px #fff,0 0 0 9px var(--ok);transform:scale(1.02)}
+.stamp{position:absolute;left:.6em;top:50%;width:2.6em;height:2.6em;margin-top:-1.3em;border-radius:50%;background:#fff;color:var(--ok);display:grid;place-items:center;font-size:1.2em;font-weight:700;z-index:2;animation:stamp .5s .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:scale(2.4);opacity:0}}
+.rev .opt.ok .pc{margin-left:2.6em}
+/* final */
+.fin{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.2em;min-height:0}
+.podwrap{padding:1.4em;display:flex;flex-direction:column;min-height:0}
+.podwrap h1{margin:0;font-size:3em}.podwrap h1 span{color:var(--acc)}
+.podium{flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch;gap:1.2em;padding-top:1em;direction:ltr}
+.pd{width:12em;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
+.pd .nm{font-size:1.6em;font-weight:700;opacity:0;transition:opacity .6s 1.3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd .sc{color:var(--ink3);font-weight:600;margin-bottom:.5em;opacity:0;transition:opacity .6s 1.3s}
+.pd.show .nm,.pd.show .sc{opacity:1}
+.pd .blk{border-radius:18px 18px 0 0;color:#fff;font-size:4.5em;font-weight:700;display:flex;justify-content:center;padding-top:.15em;height:0;transition:height 1.4s cubic-bezier(.2,.8,.2,1)}
+.rest{padding:1.4em;display:flex;flex-direction:column;gap:.6em;min-height:0;overflow:hidden}
+.rest h3{margin:0 0 .3em;font-size:1.3em}
+.rw{display:flex;align-items:center;gap:.8em;background:var(--bg);border-radius:14px;padding:.6em .9em;font-size:1.15em;font-weight:600;animation:popin .4s both}
+.rw i{font-style:normal;width:2em;height:2em;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:.85em}
+.rw .nm2{flex:1}.rw b{color:var(--acc)}
+.endv{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.6em;padding:2em;animation:popin .7s}
+.endv img{height:6em}.endv h1{font-size:7em;line-height:1.1;margin:.1em 0 0;color:var(--acc)}
+.endv .big{font-size:2.4em;font-weight:700;margin:0}.endv .sub{font-size:1.4em;color:var(--ink2);margin:0}
+.endv .who{display:block;margin-top:1.4em;font-size:1.25em;color:var(--ink2);line-height:1.6;border-top:3px solid var(--acc);padding-top:1em}.endv .who b{color:var(--ink);font-size:1.2em}
+.lesson{margin-top:auto;background:var(--red);color:#fff;border-radius:16px;padding:1em 1.2em;font-size:1.45em;font-weight:700;text-align:center}
+
+/* ===== PHONE ===== */
+body.player{padding:0 14px 30px}
+.mtile{width:min(72vw,300px);aspect-ratio:7/8;margin:6px auto 4px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#0A2540,#00A88F);box-shadow:0 16px 36px rgba(10,37,64,.28)}
+.mtile svg{width:100%;height:100%;display:block}
+.part{background:#fff;border-radius:20px;padding:10px 12px;height:190px;box-shadow:0 8px 22px rgba(0,0,0,.06);display:flex}
+.part svg.art{width:100%;height:100%}
+.phone{max-width:460px;margin:0 auto}
+.phead{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.phead img{height:38px}
+.who{display:flex;align-items:center;gap:.4em;font-weight:600;font-size:.9em}
+.pb{display:flex;flex-direction:column;gap:14px}
+.pbig{font-size:1.8em;font-weight:700;line-height:1.3}
+.pmute{color:var(--ink2);margin:0;line-height:1.6}
+.fld{font-weight:600;font-size:.85em;color:var(--ink3)}
+.inp{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:.9em 1em;font-size:1.05em;width:100%}
+.inp:focus{outline:none;border-color:var(--acc)}
+.pbtn{border:0;border-radius:16px;padding:1em;font-weight:700;font-size:1.05em;background:var(--acc);color:#fff;width:100%}
+.pbtn:disabled{opacity:.4}
+.err{color:var(--warn);font-weight:600;min-height:1.1em}
+.pclock{display:flex;justify-content:space-between;align-items:center}
+.pclock .t{font-weight:600;font-size:.85em;color:var(--acc)}
+.pclock .s{width:2.6em;height:2.6em;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.2em}
+.pclock .s.low{background:var(--warn)}
+.pq{font-size:1.3em;font-weight:700;line-height:1.4}
+.psitu{font-size:.95em;color:var(--ink2);margin:0;line-height:1.6}
+.popts{display:grid;gap:10px}
+.popt{border:0;border-radius:16px;color:#fff;padding:1em;display:flex;gap:.8em;align-items:center;text-align:start;font-weight:600;font-size:1.02em;min-height:4em;line-height:1.4}
+.popt .sh{width:2em;height:2em;border-radius:10px;background:rgba(255,255,255,.25);display:grid;place-items:center;flex:none}
+.popt:active{transform:scale(.98)}
+.pcard{background:#fff;border-radius:22px;padding:1.4em;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.07);line-height:1.6}
+.pres{color:#fff;border-radius:22px;padding:1.6em 1.2em;text-align:center}
+.pst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.pst div{background:rgba(255,255,255,.18);border-radius:14px;padding:.6em}
+.pst b{display:block;font-size:1.5em;direction:ltr}.pst span{font-size:.75em;font-weight:600;opacity:.85}
+.lock{width:110px;height:110px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:3em;font-weight:700;animation:popin .5s cubic-bezier(.2,1.5,.4,1)}
+svg .spin{animation:spin 16s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+svg .grow{transform-box:fill-box;transform-origin:bottom;animation:growy 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes growy{from{transform:scaleY(0)}}
+svg .pulse{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.08)}}
+svg .rock{animation:rock 3s ease-in-out infinite;transform-box:view-box;transform-origin:200px 150px}
+@keyframes rock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+svg .needle{animation:needle 3s ease-in-out infinite alternate;transform-box:view-box;transform-origin:200px 190px}
+@keyframes needle{from{transform:rotate(-70deg)}to{transform:rotate(35deg)}}
+svg .flow{stroke-dasharray:8 7;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-15}}
+svg .bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@media (max-width:900px){body.host{height:auto;overflow:auto;font-size:12px}.hs{height:auto}.lobby,.qv,.fin{grid-template-columns:1fr}.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="confetti" hidden></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* =========================================================
+   الإعدادات
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyDKVw0oMUqD5iaQBQM9aT0zRGE3b1LxXw8",
+  authDomain: "utasx-f7719.firebaseapp.com",
+  databaseURL: "https://utasx-f7719-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "utasx-f7719",
+  storageBucket: "utasx-f7719.firebasestorage.app",
+  messagingSenderId: "1026974496932",
+  appId: "1:1026974496932:web:0cde5f783b04ca1ead4e31"
+};
+const DB_ROOT = "kpiq";                 // يحتاج القاعدة  "kpiq": {".read": true, ".write": true}
+const VERSION = "kpi-2026-11-29a";      // غيّره عند تعديل الأسئلة: الهواتف التي لديها نسخة قديمة تُحدَّث تلقائيًا
+const SECS = 30;                        // ثوانٍ لكل سؤال
+const DEMO_PLAYERS = 18;
+const LOGO = "data:image/png;base64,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";
+const ORG = "المديرية العامة للخدمات الصحية بمحافظة شمال الشرقية";
+const DEPT = "دائرة التخطيط والتنظيم الصحي · قسم التخطيط والدراسات";
+
+/* =========================================================
+   الرسومات (SVG متحركة)
+   ========================================================= */
+const ART = {
+  chain: `<svg class="art" viewBox="0 0 400 260">
+    ${["مدخلات","أنشطة","مخرجات","نتائج","أثر"].map((t,i)=>{const x=322-i*72,on=i>2;return `<g ${on?'class="pulse" style="animation-delay:'+(i-3)*.5+'s"':''}><rect x="${x}" y="92" width="62" height="62" rx="14" fill="${on?'#00A88F':'#e8edf3'}"/><text x="${x+31}" y="129" text-anchor="middle" font-size="14" font-weight="700" fill="${on?'#fff':'#45526a'}" font-family="Readex Pro,Tahoma">${t}</text></g>${i<4?`<path d="M${x-2} 123 L${x-8} 123" stroke="#94a3b8" stroke-width="3"/><polygon points="${x-8},117 ${x-14},123 ${x-8},129" fill="#94a3b8"/>`:''}`}).join("")}
+    <path d="M330 70 Q 250 30 172 70" fill="none" stroke="#E8734A" stroke-width="3" class="flow"/><text x="252" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#E8734A" font-family="Readex Pro,Tahoma">جهدنا</text>
+    <path d="M100 176 Q 66 212 32 176" fill="none" stroke="#00A88F" stroke-width="3" class="flow"/><text x="66" y="226" text-anchor="middle" font-size="14" font-weight="700" fill="#00A88F" font-family="Readex Pro,Tahoma">ما تغيّر لدى الناس</text></svg>`,
+  trend: `<svg class="art" viewBox="0 0 400 260"><line x1="40" y1="210" x2="370" y2="210" stroke="#e3e8ef" stroke-width="3"/>
+    <rect class="grow" x="70" y="102" width="70" height="108" rx="8" fill="#0A2540"/><text x="105" y="94" text-anchor="middle" font-size="20" font-weight="700" fill="#0A2540" direction="ltr">?</text><text x="105" y="234" text-anchor="middle" font-size="14" fill="#45526a" font-family="Readex Pro,Tahoma">2017</text>
+    <rect class="grow" x="165" y="80" width="70" height="130" rx="8" fill="#E8734A" style="animation-delay:.3s"/><text x="200" y="72" text-anchor="middle" font-size="20" font-weight="700" fill="#E8734A" direction="ltr">?</text><text x="200" y="234" text-anchor="middle" font-size="14" fill="#45526a" font-family="Readex Pro,Tahoma">المحافظة 2025</text>
+    <rect class="grow" x="260" y="108" width="70" height="102" rx="8" fill="#cbd5e0" style="animation-delay:.6s"/><text x="295" y="100" text-anchor="middle" font-size="20" font-weight="700" fill="#45526a" direction="ltr">?</text><text x="295" y="234" text-anchor="middle" font-size="14" fill="#45526a" font-family="Readex Pro,Tahoma">وطنيًا 2025</text>
+    <g class="bob"><path d="M150 60 L180 40 L178 52 Z" fill="#E8734A"/></g></svg>`,
+  gauge: `<svg class="art" viewBox="0 0 400 260"><path d="M70 190 A130 130 0 0 1 330 190" fill="none" stroke="#e8edf3" stroke-width="26" stroke-linecap="round"/>
+    <path d="M70 190 A130 130 0 0 1 150 72" fill="none" stroke="#E8734A" stroke-width="26" stroke-linecap="round"/><path d="M250 72 A130 130 0 0 1 330 190" fill="none" stroke="#00A88F" stroke-width="26" stroke-linecap="round"/>
+    <g class="needle"><line x1="200" y1="190" x2="200" y2="82" stroke="#0A2540" stroke-width="8" stroke-linecap="round"/></g><circle cx="200" cy="190" r="16" fill="#0A2540"/>
+    <text x="200" y="245" text-anchor="middle" font-size="16" font-weight="700" fill="#45526a" font-family="Readex Pro,Tahoma">مؤشر يتحرك مبكرًا… قبل فوات الأوان</text></svg>`,
+  balance: `<svg class="art" viewBox="0 0 400 260"><polygon points="200,150 176,222 224,222" fill="#0A2540"/><rect x="140" y="220" width="120" height="12" rx="6" fill="#0A2540"/>
+    <g class="rock"><rect x="60" y="144" width="280" height="10" rx="5" fill="#45526a"/>
+      <g transform="translate(90,150)"><line x1="0" y1="0" x2="-20" y2="40" stroke="#94a3b8" stroke-width="2"/><line x1="0" y1="0" x2="20" y2="40" stroke="#94a3b8" stroke-width="2"/><rect x="-36" y="40" width="72" height="14" rx="7" fill="#00A88F"/><text x="0" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#00A88F" font-family="Readex Pro,Tahoma">زمن الانتظار</text></g>
+      <g transform="translate(310,150)"><line x1="0" y1="0" x2="-20" y2="40" stroke="#94a3b8" stroke-width="2"/><line x1="0" y1="0" x2="20" y2="40" stroke="#94a3b8" stroke-width="2"/><rect x="-36" y="40" width="72" height="14" rx="7" fill="#E8734A"/><text x="0" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#E8734A" font-family="Readex Pro,Tahoma">جودة الرعاية</text></g></g>
+    <text x="200" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#45526a" font-family="Readex Pro,Tahoma">تحسين هنا… قد يسيء هناك</text></svg>`,
+  glucose: `<svg class="art" viewBox="0 0 400 260"><circle cx="200" cy="130" r="108" fill="#e7f7f4"/>
+    <g class="bob"><path d="M200 46 C 240 100 262 128 262 158 A62 62 0 0 1 138 158 C 138 128 160 100 200 46 Z" fill="#E8734A"/>
+    <text x="200" y="172" text-anchor="middle" font-size="40" font-weight="700" fill="#fff" direction="ltr">?%</text></g>
+    <g class="spin"><circle cx="200" cy="130" r="122" fill="none" stroke="#00A88F" stroke-width="4" stroke-dasharray="10 12"/></g>
+    <text x="200" y="254" text-anchor="middle" font-size="15" font-weight="700" fill="#45526a" font-family="Readex Pro,Tahoma">النافذة الذهبية للوقاية</text></svg>`
+};
+
+/* =========================================================
+   الأسئلة (5)
+   ========================================================= */
+const QS = [
+  {title:"جهد أم أثر؟", art:"chain",
+   situ:"في خطة دائرة لمكافحة <b>ارتفاع ضغط الدم</b> وردت أربعة مؤشرات. ثلاثة منها تقيس جهدنا، وواحد فقط يقيس ما تغيّر لدى الناس.",
+   q:"أيّ هذه مؤشر نتيجة (Outcome)؟", a:2,
+   o:["عدد حملات الكشف عن ضغط الدم","عدد المحاضرات التوعوية المنفّذة","نسبة مرضى الضغط الذين وصلوا إلى السيطرة على ضغطهم","عدد المطويات الموزّعة"],
+   fact:"الأنشطة والمخرجات تقيس ما فعلناه نحن، أما النتيجة فتقيس ما تغيّر لدى المريض والمجتمع.", src:"إطار سلسلة النتائج (Results Chain)"},
+  {title:"أين نقف؟", art:"trend",
+   situ:"قارن المسح الوطني للأمراض غير المعدية <b>STEPS 2025</b> محافظة شمال الشرقية بالمعدل الوطني في عدة مؤشرات.",
+   q:"في أي مؤشر جاءت المحافظة أعلى من المعدل الوطني؟", a:2,
+   o:["السمنة","ارتفاع ضغط الدم","السكري (سكر مرتفع أو دواء)","التدخين"],
+   fact:"السكري 17.1% في المحافظة مقابل 13.4% وطنيًا، بعد أن كان 14.2% في 2017، بينما المحافظة أفضل وطنيًا في السمنة والضغط والتدخين.", src:"المسح الوطني للأمراض غير المعدية STEPS 2025"},
+  {title:"المؤشر القائد", art:"gauge",
+   situ:"هدفك <b>تحسين السيطرة على السكري</b>، لكن نتيجته النهائية تحتاج سنوات حتى تظهر في الأرقام.",
+   q:"أيّ هذه مؤشر قائد (Leading) يتحرك خلال السنة؟", a:1,
+   o:["معدل بتر الأطراف بسبب السكري","نسبة مرضى السكري الذين أجروا تحليل HbA1c خلال آخر 6 أشهر","الوفيات المرتبطة بالسكري","حالات الفشل الكلوي الجديدة"],
+   fact:"المؤشر القائد يتحرك مبكرًا ويُنبئ بالنتيجة، والمؤشر المتأخر يؤكدها بعد سنوات. الخطة الجيدة تجمع الاثنين.", src:"Kaplan & Norton — Balanced Scorecard"},
+  {title:"المؤشر الموازِن", art:"balance",
+   situ:"وضع مستشفى هدفًا جديدًا: <b>خفض زمن الانتظار في الطوارئ</b> إلى أقل من ساعة.",
+   q:"ما المؤشر الموازِن الأنسب لرصد الأثر الجانبي؟", a:1,
+   o:["عدد الأطباء المناوبين","نسبة المرضى العائدين إلى الطوارئ خلال 72 ساعة","عدد الأسرّة المتاحة","عدد الشكاوى المكتوبة"],
+   fact:"كل مؤشر تحسين يحتاج مؤشرًا موازنًا يراقب ما قد يسوء بسببه، حتى لا نحسّن رقمًا على حساب المريض.", src:"IHI — Model for Improvement (Balancing measures)"},
+  {title:"الفرصة الأكبر", art:"glucose",
+   situ:"مرحلة <b>ما قبل السكري</b> (ضعف تحمّل السكر الصائم) هي النافذة الذهبية للوقاية قبل التحول إلى سكري.",
+   q:"كم نسبتها بين البالغين في شمال الشرقية 2025؟", a:2,
+   o:["4.1%","8.7%","12.2%","20.6%"],
+   fact:"12.2% في المحافظة مقابل 8.7% وطنيًا، ولهذا جاءت الوقاية من السكري ومقدماته الأولوية الأولى للمحافظة.", src:"المسح الوطني للأمراض غير المعدية STEPS 2025"}
+];
+const NQ = QS.length, SH = ["▲","◆","●","■"];
+
+/* =========================================================
+   أدوات مساعدة
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const params = new URLSearchParams(location.search);
+const IS_HOST = params.has("host") || location.hash === "#host";
+const DEMO = params.has("demo");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const PAL = ["#0A2540","#00A88F","#E8734A","#7c3aed","#1d4ed8","#0891b2","#db2777","#c47c12"];
+const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const initials = n => { const w = String(n || "?").trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : [...w[0]].slice(0, 2).join("")).toUpperCase(); };
+const avatar = n => `<span class="av" style="background:${PAL[hash(n) % PAL.length]}">${esc(initials(n))}</span>`;
+function loadScript(src){ return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+let db = null, clockOff = 0;
+const now = () => Date.now() + clockOff;
+const R_ = p => db.ref(DB_ROOT + "/" + p);
+async function initFB(){
+  if (DEMO) return;
+  await loadScript("https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js");
+  await loadScript("https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js");
+  firebase.initializeApp(firebaseConfig); db = firebase.database();
+  db.ref(".info/serverTimeOffset").on("value", s => clockOff = s.val() || 0);
+}
+const ptsFor = (r, ans, qStart) => {
+  if (!ans || ans.opt == null) return {pts:0, ok:false, none:true};
+  const el = qStart ? ans.at - qStart : 0; if (el > SECS * 1000 + 3000) return {pts:0, ok:false, none:true};
+  const ok = ans.opt === QS[r].a;
+  return {pts: ok ? Math.round(1000 * (.5 + .5 * clamp(1 - el / (SECS * 1000), 0, 1))) : 0, ok, opt: ans.opt};
+};
+function confetti(){
+  const cv = $("#confetti"); cv.hidden = false; const ctx = cv.getContext("2d"), d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d;
+  const P = Array.from({length:160}, () => ({x:Math.random() * cv.width, y:-20 - Math.random() * cv.height * .6, v:(2 + Math.random() * 4) * d, r:Math.random() * 6.28, s:(6 + Math.random() * 8) * d, c:PAL[Math.floor(Math.random() * PAL.length)]}));
+  let t = 0; (function f(){ ctx.clearRect(0, 0, cv.width, cv.height); P.forEach(p => { p.y += p.v; p.x += Math.sin(t / 20 + p.r) * 1.5; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r + t / 30); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); }); t++; if (t < 420) requestAnimationFrame(f); else { ctx.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; } })();
+}
+function flash(c = "#fff"){ const f = document.createElement("div"); f.className = "flash"; f.style.background = c; document.body.appendChild(f); setTimeout(() => f.remove(), 700); }
+
+/* =========================================================
+   الصوت (Web Audio)
+   ========================================================= */
+const Sound = {on:true, ac:null,
+  ctx(){ if (!this.ac) try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} return this.ac; },
+  tone(f, d = .15, type = "sine", v = .12, delay = 0){ if (!this.on) return; const a = this.ctx(); if (!a) return; const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .05); },
+  pop(){ this.tone(880, .12, "sine", .1); this.tone(1320, .1, "sine", .06, .05); },
+  tick(){ this.tone(1000, .05, "square", .05); },
+  start(){ [523, 659, 784].forEach((f, i) => this.tone(f, .25, "triangle", .12, i * .1)); },
+  reveal(){ [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, .35, "sine", .1, i * .08)); },
+  fanfare(){ [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, .4, "triangle", .13, i * .14)); }
+};
+
+/* =========================================================
+   شاشة العرض (المقدّم)
+   ========================================================= */
+async function host(){
+  document.body.classList.add("host");
+  await initFB();
+  const code = Array.from({length:4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+  const room = {state:"lobby", round:0, qStarts:{}};
+  let players = {}, localQStart = 0, revealing = false, lastSec = null;
+  async function push(patch){ Object.assign(room, patch); if (!DEMO) await R_(code).update(patch); }
+  if (!DEMO){
+    await R_(code).set({state:"lobby", round:0, ver:VERSION, createdAt:now()});
+    R_(code + "/players").on("value", s => { const p = s.val() || {}; const added = Object.keys(p).filter(k => !players[k]); players = p; onPlayers(added); });
+  }
+  const BOTN = ["عائشة البلوشية","خالد الحارثي","مريم الوهيبية","سيف الحجري","فاطمة السيابية","حمد المعمري","نور الغنامية","يوسف الشبلي","سلمى الحسنية","أحمد الناعبي","ريم البوسعيدية","ماجد الوردي","هدى المحرزية","طلال السيفي","منى الشبيبية","عمر العامري","شمسة الحجرية","بدر الإسماعيلي"];
+  function demoJoin(){ let i = 0; const iv = setInterval(() => { if (i >= DEMO_PLAYERS || room.state !== "lobby"){ clearInterval(iv); return; } const id = "bot" + i; players[id] = {name:BOTN[i % BOTN.length], answers:{}}; i++; onPlayers([id]); }, 350); }
+  function demoAnswer(r){ Object.keys(players).forEach((id, i) => setTimeout(() => { if (room.state !== "question" || room.round !== r) return; const ok = Math.random() < .65; players[id].answers = players[id].answers || {}; players[id].answers[r] = {opt: ok ? QS[r].a : Math.floor(Math.random() * 4), at: localQStart + 1500 + i * 600 + Math.random() * 6000}; }, 1500 + i * 600 + Math.random() * 6000)); }
+  const answered = r => Object.values(players).filter(p => p.answers && p.answers[r]).length;
+  function compute(upTo){
+    const rows = Object.entries(players).map(([pid, p]) => { let score = 0; const per = []; for (let r = 0; r <= upTo; r++){ const e = ptsFor(r, p.answers && p.answers[r], room.qStarts[r]); per.push(e); score += e.pts; } return {pid, name:p.name || "مشارك", score, per}; });
+    rows.sort((a, b) => b.score - a.score); rows.forEach((x, i) => x.rank = i + 1); return rows;
+  }
+  const bar = (inner, right = "") => `<div class="hs"><div class="hbar"><img src="${LOGO}" alt="وزارة الصحة"><div class="t">تحدي المؤشرات · <span>من البيانات إلى الأثر</span></div><div class="r">${right}<button class="snd ${Sound.on ? "" : "off"}" id="snd">♪ الصوت</button></div></div>${inner}</div>`;
+  const bindSnd = () => { const b = $("#snd"); if (b) b.onclick = () => { Sound.on = !Sound.on; b.classList.toggle("off", !Sound.on); }; };
+  const BUG = `<svg class="bug" viewBox="0 0 200 200"><rect x="30" y="120" width="30" height="50" rx="6" fill="#0A2540"/><rect x="80" y="80" width="30" height="90" rx="6" fill="#0A2540"/><rect x="130" y="40" width="30" height="130" rx="6" fill="#00A88F"/></svg>`;
+
+  function lobby(){
+    const url = location.origin + location.pathname + "?room=" + code;
+    app.innerHTML = bar(`<div class="lobby">
+      <div class="card lb-l"><div class="kick"><i></i>تحدٍّ مباشر · ${NQ} أسئلة</div>
+        <h1>مؤشراتنا خضراء…<em>فأين الأثر؟</em></h1>
+        <p class="lead"><b>${NQ} أسئلة، ${SECS} ثانية لكل سؤال.</b> أجب إجابة صحيحة <b>وبسرعة</b> لتجمع نقاطًا أكثر. أصحاب المراكز الثلاثة الأولى على منصة التتويج.</p>
+        ${DEMO ? `<p class="lead" style="color:#b45309"><b>وضع التجربة:</b> ينضم مشاركون افتراضيون تلقائيًا.</p>` : ""}
+        <div class="join"><div id="qr"></div><div><div class="lbl">امسح الرمز للانضمام · أو أدخل الكود</div><div class="code">${code}</div><div class="url">${esc(url)}</div></div></div>
+        <div><button class="btn" id="go">ابدأ التحدي ◀</button></div></div>
+      <div class="card lb-r"><h3><b id="bigN">${Object.keys(players).length}</b> مشاركًا في القاعة</h3><div class="crew" id="crew"></div></div></div>`, `<span class="tag">الغرفة ${code}</span>`);
+    try { new QRCode($("#qr"), {text:url, width:260, height:260, colorDark:"#0A2540", colorLight:"#ffffff", correctLevel:QRCode.CorrectLevel.M}); } catch(e){ $("#qr").textContent = url; }
+    $("#go").onclick = next; bindSnd();
+    Object.values(players).forEach(p => addPill(p.name, false));
+  }
+  function addPill(name, snd = true){ const el = $("#crew"); if (!el || el.children.length >= 60) return; el.insertAdjacentHTML("beforeend", `<span class="pill">${avatar(name)}${esc(name)}</span>`); if (snd) Sound.pop(); }
+  function onPlayers(added){ const n = Object.keys(players).length; const b = $("#bigN"); if (b) b.textContent = n; const t = $("#tot"); if (t) t.textContent = n; if (room.state === "lobby") added.forEach(id => addPill(players[id] && players[id].name || "مشارك")); }
+
+  const optsHTML = (r, rev, c, n) => `<div class="opts">${QS[r].o.map((t, i) => { const p = rev && n ? Math.round(c[i] / n * 100) : 0;
+    return `<div class="opt o${i}${rev && i === QS[r].a ? " ok" : ""}"><span class="bar" data-w="${p}"></span><span class="sh">${SH[i]}</span><span class="tx">${esc(t)}</span>${rev ? `<span class="pc">${p}%</span>` : ""}${rev && i === QS[r].a ? `<span class="stamp">✓</span>` : ""}</div>`; }).join("")}</div>`;
+  function qView(){
+    const r = room.round, Q = QS[r];
+    app.innerHTML = bar(`<div class="qv">
+      <div class="card ill">${ART[Q.art]}<p class="situ">${Q.situ}</p></div>
+      <div class="card qbox"><div class="qtop"><div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle id="tring" class="fg" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg><b id="tsec">${SECS}</b></div>
+        <div class="dec"><b><span id="ans">0</span> / <span id="tot">${Object.keys(players).length}</span></b><span>إجابة وصلت</span></div></div>
+        <div class="qq">${esc(Q.q)}</div><div class="pmute" style="color:var(--ink3);font-weight:600">أجب من هاتفك</div></div>
+      ${optsHTML(r, false)}</div>`, `<span class="tag red">السؤال ${r + 1} من ${NQ}</span><span class="tag">${esc(Q.title)}</span>`);
+    bindSnd();
+  }
+  function rView(rows){
+    const r = room.round, Q = QS[r], c = [0, 0, 0, 0]; let n = 0;
+    Object.values(players).forEach(p => { const a = p.answers && p.answers[r]; if (a && c[a.opt] != null){ c[a.opt]++; n++; } });
+    app.innerHTML = bar(`<div class="qv rev">
+      <div class="card ill">${ART[Q.art]}<p class="situ">${Q.situ}</p></div>
+      <div class="card qbox"><div class="qq">${esc(Q.q)}</div>
+        <div class="fact">💡 ${esc(Q.fact)}<small>${esc(Q.src)}</small></div>
+        <div class="top5">${rows.slice(0, 5).map(x => `<span class="pill">${avatar(x.name)}${x.rank}. ${esc(x.name)}<b>${x.score}</b></span>`).join("")}</div>
+        <div style="margin-top:auto;display:flex;gap:1em;align-items:center"><button class="btn" id="nx">${r < NQ - 1 ? "السؤال التالي ◀" : "إعلان الفائزين 🏆"}</button><span style="color:var(--ink3);font-weight:600">أجاب ${n} · ${n ? Math.round(c[Q.a] / n * 100) : 0}% إجابات صحيحة</span></div></div>
+      ${optsHTML(r, true, c, n)}</div>`, `<span class="tag ok">السؤال ${r + 1} · الإجابة</span><span class="tag">${esc(Q.title)}</span>`);
+    $("#nx").onclick = next; bindSnd();
+    setTimeout(() => document.querySelectorAll(".opt .bar").forEach(b => b.style.width = b.dataset.w + "%"), 150);
+  }
+  function finalView(rows){
+    const top = [rows[1], rows[0], rows[2]], H = ["62%","82%","44%"], col = ["#45526a","#00A88F","#E8734A"], lab = ["2","1","3"];
+    app.innerHTML = bar(`<div class="fin">
+      <div class="card podwrap"><div class="kick"><i></i>انتهى التحدي</div><h1>منصة <span>الفائزين</span></h1>
+        <div class="podium">${top.map((p, i) => p ? `<div class="pd"><div class="nm" dir="auto">${esc(p.name)}</div><div class="sc">${p.score} نقطة</div><div class="blk" style="background:${col[i]}" data-h="${H[i]}">${lab[i]}</div></div>` : `<div class="pd"></div>`).join("")}</div></div>
+      <div class="card rest"><h3>الترتيب <small style="color:var(--ink3);font-weight:600;font-size:.7em">· اضغط ◀ للختام</small></h3>${rows.slice(3, 10).map((x, i) => `<div class="rw" style="animation-delay:${1.6 + i * .1}s"><i>${x.rank}</i>${avatar(x.name)}<span class="nm2">${esc(x.name)}</span><b>${x.score}</b></div>`).join("") || `<p style="color:var(--ink3)">شكرًا لمشاركتكم!</p>`}
+        <div style="text-align:center;font-weight:600;color:var(--ink2);margin-top:.8em">📜 شهادتك جاهزة على هاتفك</div><div class="lesson" style="margin-top:.5em">لا نقيس ما فعلناه… بل ما تغيّر.</div></div></div>`, `<span class="tag ok">${rows.length} مشاركًا · ${NQ} أسئلة</span>`);
+    bindSnd();
+    setTimeout(() => document.querySelectorAll(".pd").forEach(d => { const b = d.querySelector(".blk"); if (!b) return; d.classList.add("show"); b.style.height = b.dataset.h; }), 100);
+  }
+  async function startRound(r){
+    revealing = false; localQStart = Date.now(); lastSec = null;
+    room.qStarts[r] = DEMO ? localQStart : now();
+    await push({state:"question", round:r, qStarts:{...room.qStarts}});
+    flash("#00A88F"); Sound.start(); qView();
+    if (DEMO) demoAnswer(r);
+  }
+  async function reveal(){
+    if (revealing || room.state !== "question") return; revealing = true;
+    const r = room.round, rows = compute(r), results = {};
+    rows.forEach(x => { const e = x.per[r]; results[x.pid] = {score:x.score, rank:x.rank, of:rows.length, pts:e.pts, ok:!!e.ok, opt: e.opt == null ? -1 : e.opt}; });
+    try { await push({state:"reveal", results}); } catch(e){ console.error(e); room.state = "reveal"; }
+    flash(); Sound.reveal(); rView(rows);
+  }
+  async function finish(){
+    const rows = compute(NQ - 1), results = {};
+    rows.forEach(x => results[x.pid] = {score:x.score, rank:x.rank, of:rows.length, nOk:x.per.filter(e => e.ok).length});
+    room.state = "final"; finalView(rows); Sound.fanfare(); setTimeout(confetti, 1200);
+    try { await push({state:"final", results}); } catch(e){ console.error(e); }
+  }
+  function next(){
+    if (room.state === "lobby") return startRound(0);
+    if (room.state === "question") return reveal();
+    if (room.state === "reveal") return room.round < NQ - 1 ? startRound(room.round + 1) : finish();
+    if (room.state === "final") return thanks();
+  }
+  function thanks(){
+    room.state = "end";
+    app.innerHTML = `<div class="hs" style="grid-template-rows:1fr"><div class="card endv"><img src="${LOGO}" alt="وزارة الصحة"><div class="kick"><i></i>من البيانات إلى الأثر</div><h1>شكرًا لكم</h1><p class="big">لا نقيس ما فعلناه… بل ما تغيّر.</p><p class="sub">نتيجة لا نشاط · خط أساس من بيانات موثوقة · مؤشر قائد ومؤشر موازن</p><div class="who"><b>إسماعيل بن خليفة الإسماعيلي</b><br>رئيس قسم التخطيط والدراسات<br>${ORG}</div></div></div>`;
+    Sound.start();
+  }
+  /* تحكم عن بعد من ملف العرض */
+  window.addEventListener("message", e => { const d = e.data || {}; if (d.amsq === "next") next(); else if (d.amsq === "sound") Sound.on = !Sound.on; });
+  if (window.parent !== window) setInterval(() => { try { window.parent.postMessage({amsq:"state", state: room.state, round: room.round, total: NQ, players: Object.keys(players).length, code}, "*"); } catch(e){} }, 1000);
+  document.addEventListener("keydown", e => { if ([" ","Enter","ArrowLeft","ArrowRight","PageDown"].includes(e.key)){ e.preventDefault(); next(); } else if (e.key === "m" || e.key === "M"){ Sound.on = !Sound.on; } });
+  setInterval(() => {
+    if (room.state !== "question") return;
+    const T = SECS * 1000, el = Date.now() - localQStart, left = Math.max(0, T - el), s = Math.ceil(left / 1000);
+    const tr = $("#tring"); if (tr) tr.style.strokeDashoffset = 100 * clamp(el / T, 0, 1);
+    const ts = $("#tsec"); if (ts) ts.textContent = s;
+    const tm = $("#timer"); if (tm) tm.classList.toggle("low", s <= 5);
+    if (s !== lastSec && left > 0){ lastSec = s; if (s <= 5) Sound.tick(); }
+    const a = answered(room.round), n = Object.keys(players).length;
+    const ae = $("#ans"); if (ae) ae.textContent = a;
+    if (!revealing && (left <= 0 || (n > 0 && a >= n && el > 3000))) setTimeout(reveal, 500);
+  }, 100);
+  lobby();
+  if (DEMO) demoJoin();
+}
+
+/* =========================================================
+   الشهادات
+   ========================================================= */
+const CERT_CSS = `
+.crt{width:1123px;height:794px;position:relative;background:#fff;overflow:hidden;font-family:"Readex Pro",Tahoma,Arial,sans-serif;color:#0f1b2b;border-radius:18px;box-sizing:border-box;direction:rtl}
+.crt *{box-sizing:border-box}
+.crt .frm{position:absolute;inset:34px;border:2px solid #0A2540;border-radius:16px}
+.crt .dec{position:absolute;transform:rotate(45deg);border-radius:10px}
+.crt .hd{position:absolute;top:58px;left:0;right:0;text-align:center}
+.crt .hd img{height:62px}
+.crt .hd .org{font-size:15px;font-weight:500;color:#45526a;line-height:1.5;margin-top:4px}
+.crt .ttl{font-size:44px;font-weight:700;margin-top:4px;line-height:1.25}
+.crt .ttl em{font-style:normal;color:var(--acc)}
+.crt .place{display:inline-block;margin-top:8px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;padding:4px 18px;border-radius:30px}
+.crt .lft{position:absolute;right:96px;top:var(--top);width:560px}
+.crt .k{font-size:15px;font-weight:500;color:#45526a}
+.crt .nm{font-size:42px;font-weight:700;line-height:1.3;margin:4px 0 10px;color:#0f1b2b;word-break:break-word}
+.crt .ses{display:flex;align-items:center;gap:14px;margin:10px 0 4px}
+.crt .ses .ic{width:46px;height:46px;border-radius:12px;background:#00A88F;display:grid;place-items:center;flex:none}
+.crt .ses b{font-size:27px;font-weight:700;color:#0A2540;line-height:1.3}
+.crt .sub{color:#45526a;font-size:17px;margin-bottom:12px}
+.crt .txt{font-size:16.5px;line-height:1.7;color:#3a4558}
+.crt .thx{font-size:17px;font-weight:600;color:#0f1b2b;margin-top:12px;line-height:1.6}
+.crt .rgt{position:absolute;left:96px;top:var(--top);width:320px;background:#f3f6f9;border-radius:16px;padding:18px 20px}
+.crt .bars{display:flex;align-items:flex-end;gap:10px;height:110px;margin:14px 0 6px;border-bottom:2px solid #d9dfe7;direction:ltr}
+.crt .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.crt .bar span{font-size:11px;font-weight:600;color:#45526a}
+.crt .bar i{display:block;width:100%;border-radius:6px 6px 2px 2px;min-height:6px}
+.crt .ql{display:flex;gap:10px;font-size:12px;color:#8592a6;font-weight:600;direction:ltr}.crt .ql span{flex:1;text-align:center}
+.crt .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 10px;margin-top:16px}
+.crt .grid b{display:block;font-size:21px;font-weight:700;color:#0f1b2b;white-space:nowrap;direction:ltr;text-align:right}
+.crt .grid span{font-size:12px;color:#8592a6;font-weight:500}
+.crt .ft{position:absolute;left:96px;right:96px;bottom:56px;display:flex;align-items:flex-end;justify-content:space-between}
+.crt .sig{width:340px;border-top:2px solid #0A2540;padding-top:8px;font-size:15px;font-weight:700;line-height:1.5}
+.crt .sig small{display:block;font-weight:400;color:#45526a;font-size:13px}
+.crt .seal{text-align:center;font-size:14px;font-weight:600;color:#45526a;white-space:nowrap;padding:0 10px}
+.crt .seal svg{display:block;margin:0 auto 4px}
+`;
+function certData(o){
+  const tier = o.rank === 1 ? "win" : o.rank <= 3 ? "pod" : "part";
+  const acc = tier === "win" ? "#c58b00" : "#00A88F", acc2 = tier === "win" ? "#8a6100" : "#0A2540";
+  const h = o.hist || [], max = 1000;
+  let streak = 0, best = 0; for (let i = 0; i < NQ; i++){ if (h[i] && h[i].ok){ streak++; best = Math.max(best, streak); } else streak = 0; }
+  const title = tier === "win" ? ["شهادة", "بطل التحدي"] : tier === "pod" ? ["شهادة", "تميّز"] : ["شهادة", "مشاركة"];
+  const badge = tier === "win" ? "بطل المؤشرات" : tier === "pod" ? "على منصة التتويج" : o.nOk >= 4 ? "صانع أثر" : o.nOk >= 2 ? "حليف البيانات" : "مستكشف المؤشرات";
+  return {tier, acc, acc2, h, max, best, title, badge};
+}
+function certHTML(o){
+  const d = certData(o), dt = new Date().toLocaleDateString("ar-OM-u-nu-latn", {day:"numeric", month:"long", year:"numeric"});
+  const place = d.tier === "win" ? "🏆 المركز الأول" : d.tier === "pod" ? (o.rank === 2 ? "🥈 المركز الثاني" : "🥉 المركز الثالث") : "";
+  const top = place ? 318 : 296;
+  const bars = Array.from({length: NQ}, (_, i) => { const x = d.h[i]; const p = x ? x.pts : 0, ok = x && x.ok;
+    return `<div class="bar"><span>${x ? p : "–"}</span><i style="height:${Math.max(6, p / d.max * 82)}px;background:${ok ? "#00A88F" : "#cfd6df"}"></i></div>`; }).join("");
+  const star = () => { let s = ""; for (let i = 0; i < 48; i++){ const a = i * Math.PI / 24, r = i % 2 ? 46 : 54; s += (i ? "L" : "M") + (60 + r * Math.cos(a)).toFixed(1) + "," + (60 + r * Math.sin(a)).toFixed(1); } return s + "Z"; };
+  return `<div class="crt" style="--acc:${d.acc};--top:${top}px">
+    <div class="dec" style="left:-95px;top:-95px;width:230px;height:230px;background:${d.acc}"></div>
+    <div class="dec" style="left:-60px;top:110px;width:150px;height:150px;background:${d.acc2}"></div>
+    <div class="dec" style="left:30px;top:150px;width:40px;height:40px;background:#0f1b2b;opacity:.12"></div>
+    <div style="position:absolute;right:0;bottom:0;width:44px;height:150px;background:#E8734A;border-radius:8px 0 0 0"></div>
+    <div class="dec" style="right:-50px;bottom:-50px;width:110px;height:110px;background:${d.acc}"></div>
+    <div class="frm"></div>
+    <div class="hd"><img src="${LOGO}" alt="وزارة الصحة"><div class="org">${ORG}<br>${DEPT}</div><div class="ttl">${d.title[0]} <em>${d.title[1]}</em></div>${place ? `<div class="place">${place}</div>` : ""}</div>
+    <div class="lft">
+      <div class="k">تحدي المؤشرات · تُمنح هذه الشهادة إلى</div>
+      <div class="nm" dir="auto">${esc(o.name || "المشارك")}</div>
+      <div class="k">${d.tier === "part" ? "تقديرًا لمشاركته/ها في" : "تقديرًا لأدائه/ها المتميز في"}</div>
+      <div class="ses"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><b>«من البيانات إلى الأثر»</b></div>
+      <div class="sub">صياغة مؤشرات تقيس النتائج، بنتائج المسح الوطني للأمراض غير المعدية 2025</div>
+      <div class="txt">ضمن اللقاء التوعوي المقدَّم لموظفي القطاع الصحي بمحافظة شمال الشرقية.</div>
+      <div class="thx">${d.tier === "win" ? "الأسرع والأدق في القاعة — قارئ حقيقي للبيانات." : d.tier === "pod" ? "من الثلاثة الأوائل — شكرًا لأنك تقيس ما يهم فعلًا." : "شكرًا لأنك جزء من التخطيط المبني على الأثر."}</div>
+    </div>
+    <div class="rgt">
+      <div class="k" style="font-size:13px;font-weight:600">الأداء في التحدي</div>
+      <div class="bars">${bars}</div><div class="ql">${Array.from({length: NQ}, (_, i) => `<span>Q${i + 1}</span>`).join("")}</div>
+      <div class="grid">
+        <div><b>${o.score.toLocaleString("en-US")}</b><span>النقاط</span></div>
+        <div><b>#${o.rank}/${o.of}</b><span>الترتيب</span></div>
+        <div><b>${o.nOk}/${NQ}</b><span>إجابات صحيحة</span></div>
+        <div><b>${Math.round(o.nOk / NQ * 100)}%</b><span>الدقة</span></div>
+        <div><b>${d.best}</b><span>أطول سلسلة</span></div>
+        <div><b style="font-size:14px;white-space:normal;line-height:1.3;color:${d.acc}">${d.badge}</b><span>اللقب</span></div>
+      </div>
+    </div>
+    <div class="ft">
+      <div class="sig">قسم التخطيط والدراسات<small>دائرة التخطيط والتنظيم الصحي</small></div>
+      <div class="seal"><svg width="100" height="100" viewBox="0 0 120 120"><path d="${star()}" fill="${d.acc}"/><circle cx="60" cy="60" r="44" fill="#fff"/><circle cx="60" cy="60" r="40" fill="none" stroke="${d.acc}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/><g fill="${d.acc}"><rect x="40" y="58" width="9" height="16" rx="2"/><rect x="55" y="48" width="9" height="26" rx="2"/><rect x="70" y="38" width="9" height="36" rx="2"/></g><text x="60" y="90" text-anchor="middle" font-size="8" font-weight="700" fill="#0f1b2b" letter-spacing=".8">KPI 2026</text></svg>${dt}</div>
+      <div style="width:340px"></div>
+    </div>
+  </div>`;
+}
+async function certPDF(o){
+  await Promise.all([loadScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"), loadScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js")]);
+  const hostEl = document.createElement("div"); hostEl.style.cssText = "position:fixed;left:-12000px;top:0;z-index:-1"; hostEl.innerHTML = certHTML(o); hostEl.firstElementChild.style.borderRadius = "0"; document.body.appendChild(hostEl);
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const cv = await html2canvas(hostEl.firstElementChild, {scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false});
+    const pdf = new jspdf.jsPDF({orientation: "landscape", unit: "px", format: [1123, 794], hotfixes: ["px_scaling"]});
+    pdf.addImage(cv.toDataURL("image/jpeg", .95), "JPEG", 0, 0, 1123, 794);
+    pdf.save("KPI-Challenge-Certificate-" + (o.name || "Participant").replace(/[^\w؀-ۿ]+/g, "-") + ".pdf");
+  } finally { hostEl.remove(); }
+}
+function certOpen(o, auto){
+  if (!document.getElementById("certCss")){ const st = document.createElement("style"); st.id = "certCss"; st.textContent = CERT_CSS + `
+#certOv{position:fixed;inset:0;z-index:100;background:#eef2f6;overflow:auto;padding:18px 14px 40px}
+#certOv .cb{display:flex;gap:12px;margin-bottom:16px}
+#certOv .cb button{border:0;border-radius:22px;padding:.9em 1.4em;font-size:1.1em;font-weight:700;font-family:inherit}
+#certOv .dl{background:#00A88F;color:#fff;flex:1}#certOv .cl{background:#fff;color:#0f1b2b;border:2px solid #dfe5ec!important}
+#certOv .wrap{position:relative;width:100%;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.12);direction:ltr}
+#certOv .wrap .crt{position:absolute;left:0;top:0;transform-origin:0 0}
+#certOv .nmf{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+#certOv .nmf label{display:block;font-weight:700;font-size:.95em;margin-bottom:6px}
+#certOv .nmf input{width:100%;box-sizing:border-box;border:2px solid #dfe5ec;border-radius:12px;padding:.7em .9em;font-size:1.1em;font-weight:600;font-family:inherit}
+#certOv .nmf input:focus{outline:none;border-color:#00A88F}
+#certOv .nmf small{display:block;color:#45526a;font-size:.8em;margin-top:6px}
+#certOv .msg{font-size:.9em;color:#45526a;margin:.2em 0 .8em;text-align:center}`;
+    document.head.appendChild(st); }
+  let ov = document.getElementById("certOv"); if (ov) ov.remove();
+  ov = document.createElement("div"); ov.id = "certOv";
+  ov.innerHTML = `<div class="nmf"><label for="cName">✏️ الاسم على الشهادة</label><input id="cName" maxlength="40" dir="auto" autocomplete="off" value="${esc(o.name || "")}" placeholder="اكتب اسمك الكامل"><small>صحّح الإملاء أو اكتب اسمك الكامل، وتتحدّث الشهادة أثناء الكتابة.</small></div>
+  <div class="cb"><button class="dl" id="cDl">⬇ تنزيل PDF</button><button class="cl" id="cCl">إغلاق</button></div><div class="msg" id="cMsg"></div><div class="wrap" id="cWrap">${certHTML(o)}</div>`;
+  document.body.appendChild(ov);
+  const fit = () => { const w = $("#cWrap"); if (!w) return; const k = w.clientWidth / 1123; w.style.height = (794 * k) + "px"; w.firstElementChild.style.transform = `scale(${k})`; };
+  fit(); addEventListener("resize", fit);
+  $("#cName").addEventListener("input", e => { o.name = e.target.value.trim(); $("#cWrap").innerHTML = certHTML(o); fit(); $("#cMsg").textContent = ""; });
+  const go = async () => { if (!o.name){ $("#cMsg").textContent = "اكتب اسمك أولًا."; $("#cName").focus(); return; } const b = $("#cDl"); b.disabled = true; b.textContent = "جارٍ تجهيز الملف…";
+    try { await certPDF(o); $("#cMsg").textContent = "✓ تم الحفظ — راجع مجلد التنزيلات."; } catch(e){ console.error(e); $("#cMsg").textContent = "تعذّر إنشاء الملف. التقط صورة للشهادة بدلًا من ذلك."; }
+    b.disabled = false; b.textContent = "⬇ تنزيل PDF"; };
+  $("#cDl").onclick = go; $("#cCl").onclick = () => { ov.remove(); removeEventListener("resize", fit); };
+  if (auto) setTimeout(go, 900);
+}
+
+/* =========================================================
+   هاتف المشارك
+   ========================================================= */
+let certAuto = false; const hist = [];
+async function player(){
+  document.body.classList.add("player");
+  const head = right => `<div class="phead"><img src="${LOGO}" alt="وزارة الصحة"><div class="who">${right || ""}</div></div>`;
+  if (DEMO){ app.innerHTML = `<div class="phone">${head("")}<div class="pb"><div class="pbig">وضع التجربة</div><p class="pmute">لا يمكن للهواتف الانضمام في وضع التجربة. افتح الشاشة الكبيرة بـ <b dir="ltr">?host&amp;demo</b> للتدريب.</p></div></div>`; return; }
+  await initFB();
+  let code = (params.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+  let pid = null, name = "", room = null, me = {}, tick = null, lastKey = "", sent = {};
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e){} };
+  const whoH = r => `${avatar(name)}${esc(name)}${r ? " · " + r : ""}`;
+  const WAIT = `<div class="mtile"><svg viewBox="0 0 700 800" preserveAspectRatio="xMidYMid slice">
+      <g opacity=".12" fill="#fff"><circle cx="600" cy="120" r="150"/><circle cx="60" cy="720" r="210"/></g>
+      <text x="350" y="140" text-anchor="middle" fill="#fff" font-size="54" font-weight="700" font-family="Readex Pro,Tahoma">تحدي المؤشرات</text>
+      <line x1="140" y1="620" x2="560" y2="620" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".6"/>
+      <rect class="grow" x="170" y="460" width="80" height="160" rx="14" fill="#fff" opacity=".55"/>
+      <rect class="grow" x="310" y="370" width="80" height="250" rx="14" fill="#fff" opacity=".8" style="animation-delay:.3s"/>
+      <rect class="grow" x="450" y="260" width="80" height="360" rx="14" fill="#fff" style="animation-delay:.6s"/>
+      <g class="bob"><path d="M210 400 L490 210" stroke="#E8734A" stroke-width="14" stroke-linecap="round"/><polygon points="500,190 460,205 488,240" fill="#E8734A"/></g>
+      <text x="350" y="710" text-anchor="middle" fill="#fff" font-size="40" font-weight="600" font-family="Readex Pro,Tahoma">من البيانات إلى الأثر</text></svg></div>`;
+
+  function joinView(err){
+    app.innerHTML = `<div class="phone">${head("")}<div class="pb">
+      ${WAIT}<div class="pbig">انضم إلى <span style="color:var(--acc)">تحدي المؤشرات</span></div>
+      <p class="pmute">${NQ} أسئلة، ${SECS} ثانية لكل سؤال. الإجابة الصحيحة <b>والسريعة</b> تجمع نقاطًا أكثر.</p>
+      <div class="fld">كود الغرفة</div><input class="inp" id="rc" maxlength="4" value="${esc(code)}" placeholder="ABCD" autocapitalize="characters" dir="ltr" style="text-transform:uppercase;letter-spacing:.3em;font-weight:700;text-align:center">
+      <div class="fld">اسمك</div><input class="inp" id="nm" maxlength="24" placeholder="مثال: سالم الحارثي" autocomplete="off" dir="auto">
+      <div class="err" id="er">${esc(err || "")}</div>
+      <button class="pbtn" id="jb">انضمام ◀</button></div></div>`;
+    $("#jb").onclick = join; $("#nm").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+  }
+  async function join(){
+    code = $("#rc").value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4); name = $("#nm").value.trim().slice(0, 24);
+    if (code.length !== 4) return joinView("أدخل كود الغرفة المكوّن من 4 أحرف.");
+    if (!name){ $("#er").textContent = "اكتب اسمك."; return; }
+    $("#jb").disabled = true;
+    try {
+      const rs = await R_(code + "/state").once("value"); if (!rs.exists()) return joinView("لم يتم العثور على الغرفة. تأكد من الكود على الشاشة.");
+      const key = "kpi_pid_" + code; try { pid = sessionStorage.getItem(key); } catch(e){}
+      if (!pid){ pid = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem(key, pid); } catch(e){} }
+      await R_(code + "/players/" + pid).update({name, joinedAt:now()});
+      R_(code).on("value", s => {
+        room = s.val(); if (!room) return;
+        if (room.ver && room.ver !== VERSION){ app.innerHTML = `<div class="phone">${head("")}<div class="pb"><div class="pbig">جارٍ التحديث…</div><p class="pmute">يتم تحميل أحدث نسخة.</p></div></div>`; setTimeout(() => location.replace(location.pathname + "?room=" + code + "&t=" + Date.now()), 1000); return; }
+        me = (room.players && room.players[pid]) || {}; render();
+      });
+    } catch(e){ joinView("مشكلة في الاتصال. حاول مرة أخرى."); }
+  }
+  const elapsed = r => { const q = room && room.qStarts && room.qStarts[r]; return q ? (now() - q) / 1000 : 0; };
+  function render(){
+    if (!room) return;
+    const r = room.round || 0, res = room.results && room.results[pid], done = sent[r] != null || (me.answers && me.answers[r]);
+    const key = [room.state, r, done ? "a" : "", res ? res.score + ":" + res.rank : ""].join("|");
+    if (key === lastKey) return; lastKey = key; clearInterval(tick);
+    if (room.state === "lobby"){
+      app.innerHTML = `<div class="phone">${head(whoH())}<div class="pb" style="text-align:center">${WAIT}<div class="pbig">أنت في القاعة!</div><p class="pmute">تابع الشاشة الكبيرة، التحدي يبدأ بعد قليل.</p></div></div>`; return;
+    }
+    if (room.state === "question"){
+      const Q = QS[r];
+      if (done){ const k = sent[r] != null ? sent[r] : me.answers[r].opt;
+        app.innerHTML = `<div class="phone">${head(whoH((r + 1) + "/" + NQ))}<div class="pb" style="text-align:center;padding-top:10px"><div class="part">${ART[Q.art]}</div><div class="lock" style="background:var(--a${k})">${SH[k]}</div><div class="pbig">تم تثبيت إجابتك.</div><p class="pmute">تابع الشاشة الكبيرة لمعرفة الإجابة.</p></div></div>`; return; }
+      buzz([120, 60, 120]);
+      app.innerHTML = `<div class="phone">${head(whoH((r + 1) + "/" + NQ))}<div class="pb">
+        <div class="pclock"><span class="t">السؤال ${r + 1} · ${esc(Q.title)}</span><span class="s" id="ps">${SECS}</span></div>
+        <div class="part">${ART[Q.art]}</div><p class="psitu">${Q.situ}</p><div class="pq">${esc(Q.q)}</div>
+        <div class="popts">${Q.o.map((t, i) => `<button class="popt o${i}" data-k="${i}"><span class="sh">${SH[i]}</span><span>${esc(t)}</span></button>`).join("")}</div></div></div>`;
+      document.querySelectorAll(".popt").forEach(b => b.onclick = () => answer(r, +b.dataset.k));
+      const upd = () => { const s = Math.max(0, Math.ceil(SECS - elapsed(r))); const el = $("#ps"); if (el){ el.textContent = s; el.classList.toggle("low", s <= 5); } };
+      upd(); tick = setInterval(upd, 250); return;
+    }
+    if (room.state === "reveal"){
+      const Q = QS[r], ok = res && res.ok, none = !res || res.opt < 0;
+      if (res && res.pts != null) hist[r] = {pts: res.pts, ok: !!res.ok};
+      buzz(ok ? [60, 60, 60] : 250);
+      app.innerHTML = `<div class="phone">${head(whoH((r + 1) + "/" + NQ))}<div class="pb"><div class="pres" style="background:${ok ? "var(--ok)" : none ? "var(--red)" : "var(--warn)"}">
+        <div class="pbig" style="font-size:2em">${none ? "⏱ انتهى الوقت" : ok ? "✓ إجابة صحيحة!" : "✗ ليست هذه المرة"}</div>
+        <p style="margin:.5em 0 0;opacity:.95">الإجابة: <b>${SH[Q.a]} ${esc(Q.o[Q.a])}</b></p>
+        <div class="pst"><div><b>+${res ? res.pts : 0}</b><span>نقاط</span></div><div><b>${res ? res.score : 0}</b><span>المجموع</span></div><div><b>${res ? "#" + res.rank : "–"}</b><span>من ${res ? res.of : "–"}</span></div></div></div>
+        <div class="pcard" style="text-align:start">💡 ${esc(Q.fact)}<div style="color:var(--ink3);font-size:.8em;margin-top:.4em">${esc(Q.src)}</div></div></div></div>`; return;
+    }
+    if (room.state === "final"){
+      buzz([80, 60, 80, 60, 200]);
+      if (!res){ app.innerHTML = `<div class="phone">${head(whoH())}<div class="pb"><div class="pbig">شكرًا لانضمامك!</div><p class="pmute">انضممت بعد بدء التحدي.</p></div></div>`; return; }
+      const badge = res.rank === 1 ? "🏆 بطل المؤشرات" : res.rank <= 3 ? "🥇 على منصة التتويج" : res.nOk >= 4 ? "📈 صانع أثر" : "🎖️ مستكشف المؤشرات";
+      app.innerHTML = `<div class="phone">${head(whoH("#" + res.rank + " من " + res.of))}<div class="pb">
+        <div class="pres" style="background:linear-gradient(140deg,#0A2540,#00A88F)"><div style="font-weight:600;font-size:.9em;opacity:.85">نتيجتك</div>
+          <div class="pbig" style="font-size:2.1em;margin:.2em 0">${badge}</div>
+          <div class="pst"><div><b>#${res.rank}</b><span>الترتيب</span></div><div><b>${res.score}</b><span>النقاط</span></div><div><b>${res.nOk}/${NQ}</b><span>صحيحة</span></div></div></div>
+        <div class="pcard"><div style="font-weight:700;font-size:1.15em;margin-bottom:.6em">📜 شهادتك جاهزة</div><button class="pbtn" id="certV">عرض الشهادة وتنزيلها</button></div>
+        <div class="pcard"><b style="font-size:1.25em">لا نقيس ما فعلناه… بل ما تغيّر.</b><p class="pmute" style="margin-top:.5em">نتيجة لا نشاط · خط أساس موثوق · مؤشر قائد ومؤشر موازن</p></div></div></div>`;
+      if (res.rank <= 3) setTimeout(confetti, 300);
+      const co = {name, rank: res.rank, of: res.of, score: res.score, nOk: res.nOk, hist};
+      $("#certV").onclick = () => certOpen(co, false);
+      if (!certAuto){ certAuto = true; setTimeout(() => certOpen(co, false), 1800); }
+    }
+  }
+  async function answer(r, k){
+    if (sent[r] != null || room.state !== "question" || room.round !== r) return;
+    sent[r] = k; buzz(40); lastKey = ""; render();
+    try { await R_(code + "/players/" + pid + "/answers/" + r).set({opt:k, at:now()}); } catch(e){ delete sent[r]; lastKey = ""; render(); }
+  }
+  joinView();
+}
+
+(IS_HOST ? host : player)().catch(e => { app.innerHTML = `<div class="phone"><div class="pb"><div class="pbig">تعذّر التشغيل</div><p class="pmute">${esc(e.message)}</p></div></div>`; console.error(e); });
+</script>
+</body>
+</html>
