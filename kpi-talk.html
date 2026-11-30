@@ -385,10 +385,12 @@ h2.t em{font-style:normal;color:var(--teal)}
 .quote em{font-style:normal;color:#ffb497}
 .slide.active .trap{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d)}
 .qby{font-size:22px;color:#9fb4ca;margin-top:16px}
-.traps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:auto}
-.trap{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:22px 26px}
+.traps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:auto}
+.trap{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:20px 22px}
 .trap .tg{font-family:var(--hfont);font-size:20px;color:var(--teal2);font-weight:600}
-.trap .tx{font-size:25px;line-height:1.5;margin-top:8px;color:#e1e9f2}
+.trap{display:flex;flex-direction:column}
+.trap .tx{font-size:22px;line-height:1.5;margin-top:8px;color:#e1e9f2;flex:1}
+.trap .tk{font-size:17px;line-height:1.45;margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.25);color:#9fe3d3}
 .trap .tx b{color:#ffb497}
 
 /* balancing */
@@ -798,11 +800,12 @@ body.presenter #viewport,body.presenter #hud,body.presenter #notes,body.presente
   <div class="qby rv fade" style="--d:.35s">قانون جودهارت (Goodhart’s Law)، بالصياغة المشهورة لعالمة الأنثروبولوجيا مارلين ستراذرن</div>
   <div class="rv fade" style="--d:.5s;margin-top:44px;font-size:27px;color:#c9d6e4;line-height:1.6">يحدث هذا في كل الأنظمة الصحية حول العالم، وغالبًا <b style="color:#fff">دون سوء نية</b>: نحن نحسّن ما نُقاس عليه.</div>
   <div class="traps">
-    <div class="trap" style="--d:.5s"><div class="tg">الهدف: رفع عدد الفحوصات</div><div class="tx">الخطر: فحص <b>الأشخاص أنفسهم</b> مرارًا لأنهم الأسهل وصولًا، وبقاء غير المفحوصين خارج الرقم.</div></div>
-    <div class="trap" style="--d:.65s"><div class="tg">الهدف: خفض زمن الانتظار</div><div class="tx">الخطر: تسجيل المريض في النظام <b>متأخرًا</b>، فيتحسّن الرقم دون أن يتحسّن الانتظار.</div></div>
-    <div class="trap" style="--d:.8s"><div class="tg">الهدف: نسبة إنجاز الخطة 100%</div><div class="tx">الخطر: وضع <b>مستهدفات سهلة</b> مسبقًا، فيصبح النجاح مضمونًا والأثر غائبًا.</div></div>
+    <div class="trap" style="--d:.5s"><div class="tg">الهدف: خفض زمن الانتظار لرؤية الطبيب</div><div class="tx">الخطر: <b>تقصر الاستشارة نفسها</b>، فيقلّ الانتظار ويقلّ معه الفحص والشرح.</div><div class="tk">الكاشف: مدة الاستشارة، وعودة المريض بالشكوى نفسها</div></div>
+    <div class="trap" style="--d:.62s"><div class="tg">الهدف: نسبة إنجاز الخطة 100%</div><div class="tx">الخطر: نختار <b>أنشطة سهلة</b>، ونعدّ النشاط منجزًا بمجرد تنفيذه ولو بلا أثر.</div><div class="tk">الكاشف: مؤشر نتيجة واحد على الأقل لكل هدف</div></div>
+    <div class="trap" style="--d:.74s"><div class="tg">الهدف: تحليل HbA1c لمرضى السكري</div><div class="tx">الخطر: يُطلب التحليل وتُسجَّل النتيجة، <b>ولا يتغيّر العلاج</b> حين تكون مرتفعة.</div><div class="tk">الكاشف: نسبة المنضبطين، وتعديل العلاج، واستلام الأدوية بانتظام</div></div>
+    <div class="trap" style="--d:.86s"><div class="tg">الهدف: زيادة عدد المتدرّبين</div><div class="tx">الخطر: يُحسب <b>الحضور لا الكفاءة</b>، فيرتفع الرقم ولا تتغيّر الممارسة.</div><div class="tk">الكاشف: تدقيق الالتزام بالبروتوكول بعد التدريب</div></div>
   </div>
-  <aside class="notes"><p class="cue">⏱ دقيقة ونصف. هذا الجزء يثير النقاش عادة، اترك مجالًا لتعليق سريع.</p><p>هناك فخ يقع فيه الجميع، حتى أفضل المؤسسات: عندما يتحول المؤشر إلى هدف بحد ذاته، يبدأ الناس، دون سوء نية، في تحسين الرقم بدل تحسين الواقع.</p><p>ثلاثة أمثلة نعرفها جميعًا…</p><p>الحل ليس التخلي عن المؤشرات، بل أن نوازنها. وهذا هو موضوع الشريحة التالية.</p></aside>
+  <aside class="notes"><p class="cue">⏱ دقيقة ونصف. هذا الجزء يثير النقاش عادة، اترك مجالًا لتعليق سريع.</p><p>هناك فخ يقع فيه الجميع، حتى أفضل المؤسسات: عندما يتحول المؤشر إلى هدف بحد ذاته، يبدأ الناس، دون سوء نية، في تحسين الرقم بدل تحسين الواقع.</p><p>أربعة أمثلة نعرفها جميعًا:</p><p><b>زمن الانتظار:</b> إذا ضغطنا لخفضه، قد تقصر الاستشارة نفسها. نراقب مدة الاستشارة وعودة المريض بالشكوى نفسها.</p><p><b>إنجاز الخطة 100%:</b> قد نختار الأنشطة الأسهل ونعدّ التنفيذ إنجازًا. نربط كل هدف بمؤشر نتيجة واحد على الأقل.</p><p><b>تحليل HbA1c:</b> قد نصل إلى 100% في إجراء التحليل، ويبقى السكر غير منضبط. نراقب نسبة المنضبطين، وتعديل العلاج عند ارتفاع النتيجة، واستلام المريض لأدويته بانتظام.</p><p><b>التدريب:</b> عدد الحضور لا يعني تغيّر الممارسة. نراقب الالتزام بالبروتوكول بعد التدريب.</p><p>الحل ليس التخلي عن المؤشرات، بل أن نوازنها. وهذا هو موضوع الشريحة التالية.</p></aside>
 </section>
 
 <!-- 12 BALANCING -->
