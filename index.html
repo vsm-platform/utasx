@@ -364,6 +364,10 @@ body.v-admin{padding-block:0 40px}
 .ilist li .nm{flex:1 1 10em;min-width:0}
 .ilist li .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ilist li .nm small{color:var(--ink-2)}
+.ilist li.edit{align-items:flex-end;background:var(--orange-soft);border-radius:12px;padding:.7em;margin:.3em 0}
+.ilist .ef{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:.5em}
+.ilist .ef label{display:flex;flex-direction:column;gap:.25em;font-size:.8em;font-weight:700;color:var(--ink-2)}
+.ilist .ef input,.ilist .ef select{font:inherit;font-size:1.15em;font-weight:600;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.5em .6em;background:#fff}
 .ilist button.x{border:0;background:var(--down-soft);color:#A3262A;font-weight:700;border-radius:10px;padding:.5em .8em;font-size:.85em}
 .ilist button.ok{border:0;background:var(--up-soft);color:#0A7A4E;font-weight:700;border-radius:10px;padding:.5em .8em;font-size:.85em}
 .ilist button.pt{border:0;background:var(--orange-soft);color:#9A440C;font-weight:700;border-radius:10px;padding:.5em .8em;font-size:.85em}
@@ -692,6 +696,7 @@ function firebaseBackend(cfg) {
     },
     async listIdea(idea) { const r = root.child("ideas").push(); await r.set({...idea, ts: Date.now() + off}); },
     async approve(id) { await root.child("ideas/" + id).update({status: "live", ts: Date.now() + off}); },
+    async editIdea(id, patch) { await root.child("ideas/" + id).update(patch); },
     async rate(ideaId, uid, r) { await root.child(`ratings/${ideaId}/${uid}`).set({...r, ts: Date.now() + off}); },
     async invest(inv, idea, amount) {
       const st = (await root.child("market/status").get()).val();
@@ -739,6 +744,7 @@ function localBackend() {
     async join(uid, name, group, extra) { st = load(); if (!st.investors[uid]) st.investors[uid] = {name, group, balance: CONFIG.startBalance, ts: Date.now(), ...(extra || {})}; save(); },
     async listIdea(idea) { st = load(); st.ideas[rid()] = {...idea, ts: Date.now()}; save(); },
     async approve(id) { st = load(); if (st.ideas[id]) { st.ideas[id].status = "live"; st.ideas[id].ts = Date.now(); } save(); },
+    async editIdea(id, patch) { st = load(); if (st.ideas[id]) Object.assign(st.ideas[id], patch); save(); },
     async rate(ideaId, uid, r) { st = load(); (st.ratings[ideaId] ||= {})[uid] = {...r, ts: Date.now()}; save(); },
     async invest(inv, idea, amount, ts) {
       st = load();
@@ -1626,9 +1632,13 @@ const STARTERS = [
 ];
 function Admin(be) {
   document.body.classList.add("v-admin");
-  let D, pending = null, dName = "", dPitch = "";
+  let D, pending = null, dName = "", dPitch = "", ed = null;
   $("#app").innerHTML = `<div class="app">${deskHeader("Control desk")}<div id="ab"></div></div>`;
+  let lastSt = null;
   function render(st) {
+    lastSt = st;
+    const ae = document.activeElement;
+    if (ed && ae && ae.dataset && ae.dataset.ef) { ae.onblur = () => setTimeout(() => { const a2 = document.activeElement; if (!(a2 && a2.dataset && a2.dataset.ef)) render(lastSt); }, 50); return; }
     D = derive(st);
     $("#ast").innerHTML = statusPill(D.market);
     const b = $("#ab");
@@ -1647,7 +1657,12 @@ function Admin(be) {
       <div class="card"><h3>Live pitch</h3>
         ${P ? `<div class="livebox"><div><b>${P.phase === "pitch" ? "Pitching now" : "Audience is rating"}: ${esc(P.idea.name)}</b><span id="plt">${P.left}s left · ${P.idea.rCount} ratings</span></div><button class="btn ghost sm" id="p-end">End</button></div>` : ""}
         <p>Tap “Certificate” to open and print a thank-you certificate for that idea’s owner. Tap “Pitch” next to an idea when its owner steps up. The big screen shows a ${CONFIG.pitchSeconds}-second countdown, then opens ACE rating on every phone for ${CONFIG.rateSeconds} seconds.</p>
-        <ul class="ilist">${D.ideas.map(i => `<li><span class="tick">${esc(i.sym)}</span><span class="nm"><b>${esc(i.name)}</b><small>${esc(i.ownerName)} · ${i.rCount ? `ACE ${f1(i.ace)} from ${i.rCount}` : "not pitched yet"}</small></span><button class="pt" data-pitch="${i.id}" ${P || closed ? "disabled" : ""}>Pitch</button><button class="ok" data-cert="${i.id}">Certificate</button><button class="x" data-del="${i.id}">Remove</button></li>`).join("") || `<li style="color:var(--ink-3)">No live ideas yet.</li>`}</ul></div>
+        <ul class="ilist">${D.ideas.map(i => ed && ed.id === i.id ? `<li class="edit"><span class="tick">${esc(i.sym)}</span>
+          <div class="ef"><label>Idea name<input data-ef="name" maxlength="40" value="${esc(ed.name)}"></label>
+          <label>One-line pitch<input data-ef="pitch" maxlength="90" value="${esc(ed.pitch)}"></label>
+          <label>Listed by (name shown on screen)<input data-ef="ownerName" maxlength="40" value="${esc(ed.ownerName)}"></label>
+          <label>Group<select data-ef="group"><option value="student" ${ed.group === "student" ? "selected" : ""}>Student</option><option value="staff" ${ed.group === "staff" ? "selected" : ""}>Staff</option></select></label></div>
+          <button class="ok" id="ed-save">Save</button><button class="x" id="ed-cancel">Cancel</button></li>` : `<li><span class="tick">${esc(i.sym)}</span><span class="nm"><b>${esc(i.name)}</b><small>${esc(i.ownerName)} · ${i.rCount ? `ACE ${f1(i.ace)} from ${i.rCount}` : "not pitched yet"}</small></span><button class="pt" data-pitch="${i.id}" ${P || closed ? "disabled" : ""}>Pitch</button><button class="pt" data-edit="${i.id}">Edit</button><button class="ok" data-cert="${i.id}">Certificate</button><button class="x" data-del="${i.id}">Remove</button></li>`).join("") || `<li style="color:var(--ink-3)">No live ideas yet.</li>`}</ul></div>
       <div class="card"><h3>Ring the bell</h3><p>Shows the top 3 on the big screen and buzzes every phone. Ring it every 30–45 minutes.</p><div class="row-b"><button class="btn orange" id="b-up" ${closed ? "disabled" : ""}>Ring market update</button></div></div>
       <div class="card"><h3>Trading</h3><p>${closed ? "The market is closed. Reopen it to continue trading." : "The closing bell ends trading and crowns the winners with confetti."}</p><div class="row-b">${closed ? `<button class="btn" id="b-open">Reopen market</button>` : `<button class="btn red" id="b-close">Ring closing bell</button>`}</div><div id="cf"></div></div>
       <div class="card"><h3>End-of-day report</h3><p>Participants, the staff and student split, every idea with its price and ACE score, and the winners. Print it or save it as PDF and CSV.</p><div class="row-b"><a class="btn blue" href="#report" style="text-decoration:none">Open report</a></div></div>
@@ -1682,6 +1697,15 @@ function Admin(be) {
     $("#b-seed") && ($("#b-seed").onclick = () => be.reset(true));
     $("#p-end") && ($("#p-end").onclick = () => be.setMarket({pitch: null}).then(() => toast("Pitch ended.")));
     b.querySelectorAll("[data-cert]").forEach(x => x.onclick = () => showCert(D.byId[x.dataset.cert], D));
+    b.querySelectorAll("[data-edit]").forEach(x => x.onclick = () => { const i = D.byId[x.dataset.edit]; ed = {id: i.id, name: i.name, pitch: i.pitch, ownerName: i.ownerName, group: i.group}; render(D.raw); });
+    b.querySelectorAll("[data-ef]").forEach(x => x.oninput = x.onchange = () => { ed[x.dataset.ef] = x.value; });
+    if ($("#ed-cancel")) $("#ed-cancel").onclick = () => { ed = null; render(D.raw); };
+    if ($("#ed-save")) $("#ed-save").onclick = async () => {
+      const name = ed.name.trim(), ownerName = ed.ownerName.trim();
+      if (!name || !ownerName) return toast("Idea name and the lister's name can't be empty.");
+      const id = ed.id, patch = {name, pitch: ed.pitch.trim(), ownerName, group: ed.group}; ed = null;
+      await be.editIdea(id, patch); toast("Saved. The big screen and phones update now.");
+    };
     b.querySelectorAll("[data-ok]").forEach(x => x.onclick = () => be.approve(x.dataset.ok).then(() => toast("Approved. It is live now.")));
     b.querySelectorAll("[data-rej]").forEach(x => x.onclick = () => be.deleteIdea(x.dataset.rej, []).then(() => toast("Idea rejected.")));
     b.querySelectorAll("[data-pitch]").forEach(x => x.onclick = () => be.setMarket({pitch: {ideaId: x.dataset.pitch, startAt: be.now() + 1500, dur: CONFIG.pitchSeconds, rate: CONFIG.rateSeconds, id: rid()}}).then(() => toast("Pitch spotlight is on the big screen.")));
