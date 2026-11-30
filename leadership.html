@@ -1150,8 +1150,8 @@ body.has-rate .app{padding-bottom:72px}
 .title-block b span{color:#4A6FE0!important}
 .scan{background:linear-gradient(135deg,#1F2A7A 0%,#3B56A8 100%)!important;box-shadow:0 10px 30px color-mix(in srgb,#3B56A8 35%,transparent)}
 .scan::before{background:#fff!important;opacity:.14!important}
-.scan::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);animation:prismShine 6s ease-in-out infinite;pointer-events:none}
-@keyframes prismShine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.scan::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.22) 50%,rgba(255,255,255,0) 60%) no-repeat;background-size:300% 100%;background-position:120% 0;animation:prismShine 6s ease-in-out infinite;pointer-events:none}
+@keyframes prismShine{0%,60%{background-position:120% 0}100%{background-position:-20% 0}}
 .scan span{color:rgba(255,255,255,.9)!important}
 .scan .pts,.scan .hl{color:#FFF1C9!important;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .scan .qr,.scan canvas,.scan img{position:relative;z-index:1}
