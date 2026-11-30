@@ -414,6 +414,12 @@ body.v-admin{background:#EEF4F1}
   .s-head .scan{grid-column:1/-1}
   .title-block b{white-space:normal;flex-wrap:wrap;font-size:2.3em}.title-block small{flex-wrap:wrap}.trial{white-space:normal}
   .scan b{font-size:1.9em}.scan .ar{font-size:1.4em}.scan span{font-size:1.15em}.qr{width:9em;height:9em}
+  .s-main2{grid-template-rows:minmax(0,.85fr) minmax(0,1.3fr)}
+  .sum2{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.05fr) minmax(0,1fr)}
+  .sumr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .sumr>.card:first-child{grid-column:1/-1}
+  .sumr .two{grid-template-columns:minmax(0,1fr)}
+  .sumr .two .skills.one{grid-template-columns:1fr 1fr!important}
 }
 /* Phone opening the big-screen or summary link: stack everything and scroll */
 .tapjoin{display:none}
@@ -439,6 +445,64 @@ body.v-admin{background:#EEF4F1}
   .bign{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .scan .tapjoin{display:inline-block;color:#0A6B45}
 }
+
+/* ===== Light PRISM theme for big screen + summary (matches desks 1-3; green kept as the accent) ===== */
+body.v-screen{background:#F3F7F5;color:var(--ink)}
+body.v-screen::before{content:"";position:fixed;left:0;right:0;top:0;height:.35em;z-index:5;background:linear-gradient(90deg,rgba(246,137,34,.3) 0 14%,rgba(59,86,168,.3) 14% 28%,rgba(229,72,77,.3) 28% 42%,#12A36B 42% 100%)}
+body.v-screen .dunes{opacity:.22}
+.v-screen .logo-card{border:1px solid var(--line);box-shadow:0 6px 20px rgba(16,48,42,.06)}
+.v-screen .title-block b{color:var(--ink)}
+.v-screen .title-block b .lv{color:var(--g)}
+.v-screen .title-block b .ar{color:var(--g2)}
+.v-screen .title-block small{color:var(--ink-2)}
+.v-screen .trial{border-color:#C9DBD3;color:var(--ink-2);background:#fff}
+.v-screen .slg{color:var(--g2)}
+.v-screen .stat{background:#fff;border:1px solid var(--line);box-shadow:0 6px 20px rgba(16,48,42,.05)}
+.v-screen .stat b{color:var(--ink)}
+.v-screen .stat span{color:var(--ink-2)}
+.v-screen .stat .ar{color:var(--ink-3)}
+.v-screen .stat.hot b{color:var(--g)}
+.v-screen .card{background:#fff;border:1px solid var(--line);box-shadow:0 8px 28px rgba(16,48,42,.06);backdrop-filter:none}
+.v-screen .card h2{color:var(--ink)}
+.v-screen .card h2 .ar{color:var(--g2)}
+.v-screen .card h2 small{color:var(--ink-3)}
+.v-screen .legend{color:var(--ink-2)}
+.v-screen .empty{color:var(--ink-3)}
+/* map on white */
+.mapw .wl-stroke{stroke:#fff;stroke-width:2.2}
+.mapw .flow{stroke:rgba(10,107,69,.45)}
+.mapw .town{fill:var(--g2)}
+.mapw .hub{fill:var(--g)}
+.mapw .pulse{stroke:var(--g)}
+.mapw .lbl{fill:var(--ink);stroke:rgba(255,255,255,.92)}
+.mapw .lbla{fill:var(--g2);stroke:rgba(255,255,255,.92)}
+.mapw g[id^="m-b-"] circle{fill:var(--g);stroke:#fff}
+.mapw .cnt{fill:#fff}
+.mapw rect{fill:var(--g2)}.mapw rect+text{fill:#fff}
+/* the one bold card: project spotlight stays deep green */
+.v-screen .spot{background:linear-gradient(140deg,#06372B 0%,#0A5C3E 100%);border:0;color:#fff;box-shadow:0 14px 40px rgba(10,107,69,.28)}
+/* lists */
+.v-screen .trow .rk,.v-screen .trow .v{color:#B97510}
+.v-screen .trow .tx small{color:var(--ink-3)}
+.v-screen .trow .bar{background:#E6EFEA}
+.v-screen .sk b{color:var(--ink)}
+.v-screen .sk svg{color:var(--g)}
+.v-screen .gs{color:var(--ink-2)}.v-screen .gs b{color:var(--ink)}
+.v-screen .pk{color:var(--ink-2)}
+/* summary portfolio */
+.v-screen .pfc{background:#fff;border:1px solid var(--line);border-top:.3em solid var(--pc);box-shadow:0 4px 14px rgba(16,48,42,.05)}
+.v-screen .pfc.ok{background:color-mix(in srgb,var(--pc) 12%,#fff)}
+.v-screen .pfc .no{color:color-mix(in srgb,var(--pc) 70%,#10302A)}
+.v-screen .pfc .nd{color:var(--ink-3)}
+.v-screen .pfc .ar{color:var(--ink-2)}
+.v-screen .pfc small{color:var(--ink-3)}
+.v-screen .pfc .dd i{border-color:#C9D8D2;color:var(--ink-3)}
+.v-screen .pfc .dd i.on{border-color:var(--pc);color:#04201A}
+.v-screen .pfc .pm{color:var(--ink-2)}
+.v-screen .orow{background:#F3F7F5}
+.v-screen .orow small{color:var(--ink-3)}
+.v-screen .orow .v{color:var(--ink-2)}
+.v-screen .omore{color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -726,7 +790,7 @@ function Screen(be) {
     D = derive(st);
     $("#sc").textContent = D.nCons; $("#stl").textContent = D.nTeams;
     const maxA = Math.max(4, ...WK.map(k => D.byW[k].act));
-    RK.forEach(r => { const a = Math.min(1, RW(r).reduce((n, k) => n + D.byW[k].act, 0) / maxA); document.getElementById("m-" + r).setAttribute("fill", a ? `rgba(61,220,151,${(.1 + a * .5).toFixed(2)})` : "url(#sandG)"); });
+    RK.forEach(r => { const a = Math.min(1, RW(r).reduce((n, k) => n + D.byW[k].act, 0) / maxA); document.getElementById("m-" + r).setAttribute("fill", a ? `rgba(18,163,107,${(.18 + a * .62).toFixed(2)})` : "#E4EEE9"); });
     WK.forEach(k => { const b = document.getElementById("m-b-" + k); b.querySelector("text").textContent = D.byW[k].n; b.style.opacity = D.byW[k].n ? 1 : .35; });
     // events: new challenges, new members, new support
     const mem = {}; D.players.filter(p => p.s).forEach(p => joinedIds(p).forEach(id => mem[p.uid + "|" + id] = p.s));
