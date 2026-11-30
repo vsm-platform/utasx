@@ -352,6 +352,33 @@ textarea:focus,input:focus{outline:none;border-color:var(--g)}
 .ccard .mid{position:relative;margin-top:12px;display:flex;gap:14px;align-items:baseline;font-size:17px;color:#A7C9BE;font-weight:700}
 .ccard .mid b{font-family:"Lexend",monospace;font-size:24px;color:#fff;letter-spacing:.05em}
 .ccard[dir=rtl] .mid b{direction:ltr;unicode-bidi:isolate}
+
+.pks{display:grid;gap:10px;margin-top:10px}
+.pk{position:relative;display:block;width:100%;border:0;background:none;padding:0;text-align:start;color:inherit;font:inherit}
+.pk .jc{display:block;width:100%}
+.pk .jc{margin-top:0!important;transition:border-color .2s,background .2s}
+.pk.on .jc{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,#fff);box-shadow:0 0 0 2px var(--pc)}
+.pk .ck{position:absolute;top:10px;inset-inline-end:10px;z-index:2;width:28px;height:28px;border-radius:50%;border:2px solid #C9D8D2;background:#fff;display:grid;place-items:center;font-weight:900;color:#fff}
+.pk.on .ck{background:var(--pc);border-color:var(--pc)}
+.pk .jc .m{padding-inline-end:34px}
+.need{margin-top:8px;display:inline-block;background:#E8F7F0;color:#0A6B45;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px}
+.stick{position:sticky;bottom:10px;z-index:5}
+.stick .btn{box-shadow:0 8px 24px rgba(6,42,34,.25)}
+.mlist{display:grid;gap:8px;margin:12px 0 4px;text-align:start}
+.mrow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-inline-start:5px solid var(--pc);background:#F1F6F4;border-radius:10px;padding:8px 10px}
+.mrow b{display:block;font-size:14px;line-height:1.3}
+.mrow small{display:block;font-size:12px;color:var(--ink-2);font-weight:700}
+.mrow span{text-align:end;white-space:nowrap}
+.mrow span b{font-family:"Lexend",monospace;font-size:13px}
+.ccard .plist{position:relative;margin-top:18px;max-width:650px}
+.ccard .plist>small{display:block;font-size:15px;color:#A7C9BE;font-weight:800;letter-spacing:.08em;margin-bottom:8px}
+.ccard[dir=rtl] .plist>small{letter-spacing:0}
+.ccard .prow{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);border-radius:12px;padding:7px 12px;margin-bottom:7px}
+.ccard .prow .pno{flex:none;min-width:44px;text-align:center;border-radius:9px;padding:3px 0;font-family:"Lexend";font-weight:800;font-size:19px;color:#04201A}
+.ccard .prow b{flex:1;font-size:20px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard .prow .pid{flex:none;font-family:"Lexend";font-weight:700;font-size:17px;text-align:end;direction:ltr}
+.ccard .prow .pid small{display:block;font-family:"Figtree","Tajawal";font-size:13px;color:#A7C9BE;font-weight:700}
+.ccard .pmore{font-size:15px;color:#A7C9BE;font-weight:700}
 /* ================= ADMIN ================= */
 body.v-admin{background:#EEF4F1}
 .adm{max-width:1100px;margin:0 auto;padding:24px}
@@ -552,9 +579,10 @@ let demoN = 0;
 function simStep(be, st) {
   const D = derive(st), uid = "sim" + rid(), g = Math.random() < .35 ? "staff" : "student";
   if (Math.random() < .3 && demoN < DEMO_T.length) { const [t, w, p] = DEMO_T[demoN++]; be.addChallenge({t, w, p, uid, g}); return; }
-  const s = SKK[Math.floor(Math.random() * SKK.length)], pick = matchTeam(D, s, {});
+  const s = SKK[Math.floor(Math.random() * SKK.length)], pick = matchTeam(D, s, {}), pick2 = Math.random() < .4 ? matchTeam(D, s, {}, pick ? [pick.id] : []) : null;
   const sp = {}; D.list.slice().sort(() => Math.random() - .5).slice(0, Math.floor(Math.random() * 3)).forEach(c => sp[c.id] = 1);
-  be.setPlayer(uid, {g, s, j: pick ? pick.id : "", jts: Date.now(), sp});
+  const js = {}; if (pick) js[pick.id] = Date.now(); if (pick2) js[pick2.id] = Date.now() + 1;
+  be.setPlayer(uid, {g, s, js, sp});
 }
 
 // Auto-match by discipline: a flagship project that still needs it (closest to launch first), then the visitor's own challenge.
@@ -570,7 +598,8 @@ function derive(st) {
   const all = [...SEEDS.map(s => ({...s, seed: true, ts: 0})), ...user];
   const players = Object.entries(st.pl).map(([uid, p]) => ({uid, ...p}));
   const list = all.filter(c => !st.hid[c.id] && W[c.w] && P[c.p]).map(c => {
-    const members = players.filter(p => p.j === c.id && p.s).sort((a, b) => (a.jts || a.ts || 0) - (b.jts || b.ts || 0));
+    const jt = p => (p.js && p.js[c.id]) || (p.j === c.id ? p.jts || p.ts || 1 : 0);
+    const members = players.filter(p => p.s && jt(p)).sort((a, b) => jt(a) - jt(b));
     const skills = new Set(members.map(m => m.s));
     const filled = c.seed ? c.disc.filter(d => skills.has(d)).length : skills.size;
     const tokens = players.reduce((n, p) => n + ((p.sp && p.sp[c.id]) || (p.tk && p.tk[c.id]) ? 1 : 0), 0);
@@ -580,15 +609,17 @@ function derive(st) {
   list.forEach(c => c.ws.forEach(w => { if (!byW[w]) return; byW[w].n += 1; byW[w].act += (c.seed ? 0 : 3) + c.members.length + c.tokens; }));
   const skillN = Object.fromEntries(SKK.map(k => [k, 0])); players.forEach(p => { if (p.s && skillN[p.s] != null) skillN[p.s]++; });
   const pillarN = [0, 0, 0]; list.forEach(c => pillarN[c.p] += c.members.length);
-  const cons = players.filter(p => p.s && p.j);
+  const cons = players.filter(p => p.s && (p.j || (p.js && Object.keys(p.js).length)));
   return {list, players, byW, skillN, pillarN, nCh: user.filter(c => !st.hid[c.id]).length, nCons: cons.length,
     nTeams: list.filter(c => c.ok).length, nS: cons.filter(p => p.g === "staff").length, nU: cons.filter(p => p.g !== "staff").length, closed: !!st.st.closed};
 }
 // Membership: number in join order and an ID such as ATHAR-P05-007.
 function membership(D, uid) {
-  for (const c of D.list) { const i = c.members.findIndex(m => m.uid === uid); if (i >= 0) return {c, n: i + 1, id: `ATHAR-${c.seed ? "P" + String(c.no).padStart(2, "0") : "C"}-${String(i + 1).padStart(3, "0")}`}; }
-  return null;
+  const out = [];
+  for (const c of D.list) { const i = c.members.findIndex(m => m.uid === uid); if (i >= 0) out.push({c, n: i + 1, id: `ATHAR-${c.seed ? "P" + String(c.no).padStart(2, "0") : "C"}-${String(i + 1).padStart(3, "0")}`}); }
+  return out.sort((a, b) => (a.c.no || 99) - (b.c.no || 99));
 }
+const joinedIds = p => Object.keys((p && p.js) || {}).concat(p && p.j && !(p.js && p.js[p.j]) ? [p.j] : []);
 const projTitle = c => c.seed ? L(c.en, c.ar) : c.t;
 const wsName = (c, lang) => c.ws.map(w => lang === "ar" ? W[w].ar : W[w].en).join(lang === "ar" ? " · " : " · ");
 
@@ -663,12 +694,12 @@ function Screen(be) {
     RK.forEach(r => { const a = Math.min(1, RW(r).reduce((n, k) => n + D.byW[k].act, 0) / maxA); document.getElementById("m-" + r).setAttribute("fill", a ? `rgba(61,220,151,${(.1 + a * .5).toFixed(2)})` : "url(#sandG)"); });
     WK.forEach(k => { const b = document.getElementById("m-b-" + k); b.querySelector("text").textContent = D.byW[k].n; b.style.opacity = D.byW[k].n ? 1 : .35; });
     // events: new challenges, new members, new support
-    const mem = Object.fromEntries(D.players.filter(p => p.j && p.s).map(p => [p.uid, p.j + "|" + p.s]));
+    const mem = {}; D.players.filter(p => p.s).forEach(p => joinedIds(p).forEach(id => mem[p.uid + "|" + id] = p.s));
     const sig = Object.fromEntries(D.list.map(c => [c.id, c.tokens]));
     if (prev) {
       let n = 0;
       D.list.forEach(c => { if (!(c.id in prev)) { c.ws.forEach(w => ripple("m", w, P[c.p].c, true)); if (!c.seed) evq.push({t: "new", id: c.id}); n++; } else if (sig[c.id] > prev[c.id] && n < 6) { c.ws.forEach(w => ripple("m", w, P[c.p].c)); n++; } });
-      Object.entries(mem).forEach(([u, v]) => { if (prevMem[u] === v) return; const [id, s] = v.split("|"), c = D.list.find(x => x.id === id); if (c) { c.ws.forEach(w => ripple("m", w, P[c.p].c)); evq.push({t: "join", id, s}); } });
+      Object.entries(mem).forEach(([k, s]) => { if (prevMem[k] === s) return; const id = k.split("|")[1], c = D.list.find(x => x.id === id); if (c) { c.ws.forEach(w => ripple("m", w, P[c.p].c)); evq.push({t: "join", id, s}); } });
     }
     prev = sig; prevMem = mem;
     const okIds = new Set(D.list.filter(c => c.ok).map(c => c.id));
@@ -793,16 +824,17 @@ function Play(be) {
   let me = {}; try { me = JSON.parse(store.get("at-me") || "{}"); } catch {}
   const saveMe = () => store.set("at-me", JSON.stringify(me));
   const langPicked = () => { try { return sessionStorage.getItem("at-lp") === "1"; } catch { return false; } };
-  let stage = me.done ? "card" : me.j ? "match" : me.g && (me.posted || me.path) ? "skill" : "hello";
+  let stage = me.done ? "card" : me.g && (me.posted || me.path) ? "skill" : "hello";
   if (stage === "hello" && !langPicked()) stage = "lang";
-  let D = null, draft = {w: null, p: null, t: ""}, sp = {...(me.sp || {})};
+  let D = null, draft = {w: null, p: null, t: ""}, sp = {...(me.sp || {})}, sel = new Set(joinedIds(me));
+  const MAXJ = 3;
   $("#app").innerHTML = `<div class="app"><div class="p-head" id="ph"></div><div class="steps" id="steps"></div><div id="body"></div></div>`;
   $("#app").addEventListener("click", e => { const bt = e.target.closest("[data-lang]"); if (!bt) return;
     setLang(bt.dataset.lang || (LANG === "ar" ? "en" : "ar"));
     if (stage === "lang") { try { sessionStorage.setItem("at-lp", "1"); } catch {} stage = "hello"; }
     draw(); });
   const head = () => { $("#ph").innerHTML = `<div class="brand"><span class="mk">${ico("lead")}</span><b>${L("ATHAR Live", "أثر مباشر")}<small>${L("UTAS Ibra", "UTAS إبراء")}</small>${ptag("sm")}</b></div>${stage === "lang" ? "" : `<button class="lng" data-lang>${LANG === "ar" ? "English" : "عربي"}</button>`}`;
-    const i = {lang: -1, hello: 0, post: 1, skill: 1, match: 2, card: 3}[stage] ?? 0;
+    const i = {lang: -1, hello: 0, post: 1, skill: 1, pick: 2, card: 3}[stage] ?? 0;
     $("#steps").innerHTML = [0, 1, 2, 3].map(n => `<i class="${i >= n ? "on" : ""}"></i>`).join(""); };
   async function doMatch(skip) {
     if (!D) return toast(L("Connecting… try again", "جارٍ الاتصال… حاول مجددًا"));
@@ -866,7 +898,7 @@ function Play(be) {
         if (draft.p == null) return toast(L("Choose a pillar", "اختر الركيزة"));
         if (t.length < 8) return toast(L("Write the challenge in a few words", "اكتب التحدي في بضع كلمات"));
         $("#post").disabled = true;
-        try { const id = await be.addChallenge({w: draft.w, p: draft.p, t, uid, g: me.g, lang: LANG}); me.posted = id; me.pw = draft.w; saveMe(); toast(L("Posted! Watch the map.", "تم النشر! تابع الخريطة.")); go(me.done ? "card" : "skill"); }
+        try { const id = await be.addChallenge({w: draft.w, p: draft.p, t, uid, g: me.g, lang: LANG}); me.posted = id; me.pw = draft.w; sel.add(id); saveMe(); toast(L("Posted! Watch the map.", "تم النشر! تابع الخريطة.")); go(me.done ? "pick" : "skill"); }
         catch { $("#post").disabled = false; toast(L("No connection. Try again.", "لا يوجد اتصال، حاول مجددًا.")); }
       };
       $("#skip").onclick = () => go(me.done ? "card" : "hello");
@@ -874,28 +906,42 @@ function Play(be) {
     }
     if (stage === "skill") {
       b.innerHTML = `<div class="pc"><div class="kick">${L("Your major", "تخصصك")}</div><h1>${L("What do you study or teach?", "ما تخصصك؟")}</h1>
-        <p>${L("Every UTAS-Ibra department has a place in ATHAR. Tap your major and we'll match you with a project that needs it.", "لكل قسم في الجامعة بإبراء مكان في أثر. اختر تخصصك وسنضمّك إلى مشروع يحتاجه.")}</p>
-        <div class="skg" style="margin-top:12px">${SKK.map(k => `<button data-s="${k}">${ico(k)}${L(SK[k].en, SK[k].ar)}</button>`).join("")}</div></div>`;
-      b.querySelectorAll("[data-s]").forEach(x => x.onclick = () => { me.s = x.dataset.s; saveMe(); doMatch([]); });
+        <p>${L("Every UTAS-Ibra department has a place in ATHAR. Tap your major to see the projects that need it.", "لكل قسم في الجامعة بإبراء مكان في أثر. اختر تخصصك لترى المشاريع التي تحتاجه.")}</p>
+        <div class="skg" style="margin-top:12px">${SKK.map(k => `<button class="${me.s === k ? "on" : ""}" data-s="${k}">${ico(k)}${L(SK[k].en, SK[k].ar)}</button>`).join("")}</div></div>`;
+      b.querySelectorAll("[data-s]").forEach(x => x.onclick = () => { me.s = x.dataset.s; saveMe(); go("pick"); });
       return;
     }
-    if (stage === "match") {
-      const c = D && D.list.find(x => x.id === me.j), ms = D && membership(D, uid);
-      if (!c) { b.innerHTML = `<div class="pc"><p>${L("Finding your project…", "نبحث عن مشروعك…")}</p></div>`; return; }
-      b.innerHTML = `<div class="pc ${anim ? "match" : ""}"><div class="kick">${L("You're in!", "تم ضمّك!")}</div><h1>${L("This project needs you", "هذا المشروع يحتاجك")}</h1>
-        ${projBox(c, ms && ms.c.id === c.id ? `<div class="mem"><span>${L("Member", "العضو رقم")} #${ms.n}</span><b>${ms.id}</b></div>` : "")}
-        <p style="margin-top:12px">${c.ok ? L("This team has launched! More members are welcome. Look at the big screen. 🚀", "انطلق هذا الفريق! والمزيد من الأعضاء مرحَّب بهم. انظر إلى الشاشة الكبيرة. 🚀") : L(`Watch the big screen: your major just flew into this team. It launches when ${CONFIG.teamSize} of its disciplines join.`, `انظر إلى الشاشة الكبيرة: تخصصك انضم للفريق الآن. ينطلق الفريق عندما تجتمع فيه ${CONFIG.teamSize} من تخصصاته.`)}</p>
-        <button class="btn" id="ok">${L("Get my membership card", "احصل على بطاقة العضوية")}</button>
-        <button class="btn ghost" id="re">${L("Match me with another project", "ضمّني إلى مشروع آخر")}</button></div>`;
-      $("#ok").onclick = () => { me.done = 1; saveMe(); go("card"); };
-      $("#re").onclick = () => doMatch([...(me.skipT || []), me.j]);
+    if (stage === "pick") {
+      if (!D) { b.innerHTML = `<div class="pc"><p>${L("Loading projects…", "جارٍ تحميل المشاريع…")}</p></div>`; return; }
+      const fits = D.list.filter(c => c.seed && c.disc.includes(me.s)).sort((a, c) => (a.skills.has(me.s) - c.skills.has(me.s)) || a.no - c.no);
+      const any = !fits.length;
+      const proj = any ? D.list.filter(c => c.seed) : fits;
+      const own = D.list.filter(c => !c.seed && (c.id === me.posted || !c.ok)).sort((a, c) => (c.id === me.posted) - (a.id === me.posted) || c.members.length - a.members.length).slice(0, 3);
+      const card = c => { const on = sel.has(c.id), needs = !c.skills.has(me.s);
+        return `<button class="pk ${on ? "on" : ""}" data-pk="${c.id}" style="--pc:${P[c.p].c}"><span class="ck">${on ? "✓" : ""}</span>${projBox(c, needs && (!c.seed || c.disc.includes(me.s)) ? `<div class="need">${L("Needs your major", "يحتاج تخصصك")}</div>` : "")}</button>`; };
+      b.innerHTML = `<div class="pc"><div class="kick">${L("Your major", "تخصصك")}: ${L(SK[me.s].en, SK[me.s].ar)}</div><h1>${L("Choose your projects", "اختر مشاريعك")}</h1>
+        <p>${any ? L("Your major isn't listed in a project yet, but every team welcomes supporting members. Choose up to 3.", "تخصصك غير مدرج في مشروع بعد، لكن كل فريق يرحّب بالأعضاء الداعمين. اختر حتى 3 مشاريع.") : L(`${proj.length} flagship project${proj.length === 1 ? "" : "s"} need${proj.length === 1 ? "s" : ""} your major. Tap to choose up to 3.`, `${proj.length} من المشاريع الرئيسية تحتاج تخصصك. اضغط لاختيار حتى 3 مشاريع.`)}</p>
+        <div class="pks">${proj.map(card).join("")}</div>
+        ${own.length ? `<h2>${L("Visitors' own challenges", "تحديات الزوار")}</h2><div class="pks">${own.map(card).join("")}</div>` : ""}
+        <div class="stick"><button class="btn" id="jn" ${sel.size ? "" : "disabled"}>${sel.size ? L(`Join ${sel.size} project${sel.size === 1 ? "" : "s"}`, `انضم إلى ${sel.size === 1 ? "مشروع واحد" : sel.size === 2 ? "مشروعين" : sel.size + " مشاريع"}`) : L("Choose at least one project", "اختر مشروعًا واحدًا على الأقل")}</button></div>
+        <button class="btn ghost" id="bk">${L("Change my major", "غيّر تخصصي")}</button></div>`;
+      b.querySelectorAll("[data-pk]").forEach(x => x.onclick = () => { const id = x.dataset.pk;
+        if (sel.has(id)) sel.delete(id); else if (sel.size >= MAXJ) return toast(L(`You can join up to ${MAXJ} projects`, `يمكنك الانضمام إلى ${MAXJ} مشاريع كحد أقصى`)); else sel.add(id);
+        const y = scrollY; draw(); scrollTo(0, y); });
+      $("#bk").onclick = () => go("skill");
+      $("#jn").onclick = async () => {
+        const old = me.js || {}, js = {}, now = Date.now(); [...sel].forEach((id, i) => js[id] = old[id] || now + i);
+        me.js = js; me.done = 1; delete me.j; saveMe(); go("card"); toast(L("Welcome to the team!", "مرحبًا بك في الفريق!"));
+        try { await be.setPlayer(uid, {g: me.g, s: me.s, js, j: null, sp}); } catch {}
+      };
       return;
     }
     if (stage === "card") {
-      const c = D && D.list.find(x => x.id === me.j), ms = D && membership(D, uid);
+      const ms = D ? membership(D, uid) : [];
       b.innerHTML = `<div class="pc done"><div class="kick">${L("Welcome to the team!", "مرحبًا بك في الفريق!")}</div>
-        <div class="big">${c ? (c.ok ? L("Your team has launched! 🚀", "انطلق فريقك! 🚀") : L(`Your team has ${c.filled} of ${CONFIG.teamSize} disciplines`, `فريقك لديه ${c.filled} من ${CONFIG.teamSize} تخصصات`)) : L("You are part of ATHAR Live", "أنت جزء من أثر مباشر")}</div>
-        ${ms ? `<div class="mem" style="justify-content:center"><span>${L("Member", "العضو رقم")} #${ms.n}</span><b>${ms.id}</b></div>` : ""}</div>
+        <div class="big">${ms.length ? L(`You are a member of ${ms.length} project${ms.length === 1 ? "" : "s"}`, `أنت عضو في ${ms.length === 1 ? "مشروع واحد" : ms.length === 2 ? "مشروعين" : ms.length + " مشاريع"}`) : L("You are part of ATHAR Live", "أنت جزء من أثر مباشر")}</div>
+        <div class="mlist">${ms.map(m => `<div class="mrow" style="--pc:${P[m.c.p].c}"><div><b>${m.c.seed ? String(m.c.no).padStart(2, "0") + " · " : ""}${esc(projTitle(m.c))}</b><small>${m.c.ok ? L("Team launched 🚀", "انطلق الفريق 🚀") : L(`${m.c.filled} of ${CONFIG.teamSize} disciplines`, `${m.c.filled} من ${CONFIG.teamSize} تخصصات`)}</small></div><span><b>${m.id}</b><small>${L("Member", "العضو رقم")} #${m.n}</small></span></div>`).join("")}</div>
+        <button class="btn ghost" id="more">${L("Change or add projects", "غيّر أو أضف مشاريع")}</button></div>
         <div class="pc"><h2 style="margin-top:0">${L("Your project membership card", "بطاقة عضويتك في المشروع")}</h2>
         <label style="font-weight:700;font-size:14px;color:var(--ink-2)">${L("Your name on the card (optional)", "اسمك على البطاقة (اختياري)")}</label>
         <input type="text" id="nm" maxlength="40" value="${esc(me.n || "")}" placeholder="${L("Leave empty to write it by hand", "اتركه فارغًا لكتابته باليد")}" style="margin:6px 0 12px">
@@ -903,48 +949,49 @@ function Play(be) {
         <button class="btn" id="dl">${L("Download card (PDF)", "تحميل البطاقة (PDF)")}</button>
         <a class="rate" href="prism.html#d4">★ ${L("Rate this desk", "قيّم الطاولة")}</a></div>
         <div class="pc"><h2 style="margin-top:0">${L("Support other projects 👍", "ادعم مشاريع أخرى 👍")}</h2><p style="margin-bottom:10px">${L("Tap the ones that matter to you.", "اضغط على المشاريع التي تهمّك.")}</p>
-        <div class="sup">${D ? D.list.filter(x => x.id !== me.j).sort((a, b) => (b.seed - a.seed) || (a.no || 99) - (b.no || 99) || b.tokens - a.tokens).slice(0, 9).map(x => `<button class="${sp[x.id] ? "on" : ""}" data-sp="${x.id}"><div><b>${x.seed ? String(x.no).padStart(2, "0") + " · " : ""}${esc(projTitle(x))}</b><small>${esc(wsName(x, LANG))} · 👍 ${x.tokens}</small></div><span class="th">👍</span></button>`).join("") : ""}</div>
+        <div class="sup">${D ? D.list.filter(x => !(me.js || {})[x.id]).sort((a, b) => (b.seed - a.seed) || (a.no || 99) - (b.no || 99) || b.tokens - a.tokens).slice(0, 9).map(x => `<button class="${sp[x.id] ? "on" : ""}" data-sp="${x.id}"><div><b>${x.seed ? String(x.no).padStart(2, "0") + " · " : ""}${esc(projTitle(x))}</b><small>${esc(wsName(x, LANG))} · 👍 ${x.tokens}</small></div><span class="th">👍</span></button>`).join("") : ""}</div>
         <button class="btn ghost" id="again">${L("Propose your own challenge", "اقترح تحدّيًا خاصًا بك")}</button></div>`;
-      const paintCard = () => { const cw = $("#cw"); if (!cw) return; cw.innerHTML = cardHTML(me, c, ms); const k = cw.clientWidth / 1110; const cc = cw.firstElementChild; cc.style.transform = `scale(${k})`; cw.style.height = 700 * k + "px"; };
+      const paintCard = () => { const cw = $("#cw"); if (!cw) return; cw.innerHTML = cardHTML(me, ms); const k = cw.clientWidth / 1110; const cc = cw.firstElementChild; cc.style.transform = `scale(${k})`; cw.style.height = 700 * k + "px"; };
       paintCard(); addEventListener("resize", paintCard);
       $("#nm").oninput = e => { me.n = e.target.value.trim(); saveMe(); paintCard(); };
-      $("#dl").onclick = () => downloadCard(me, c, ms);
+      $("#dl").onclick = () => downloadCard(me, ms);
+      $("#more").onclick = () => { sel = new Set(joinedIds(me)); go("pick"); };
       $("#again").onclick = () => { draft = {w: null, p: null, t: ""}; go("post"); };
       b.querySelectorAll("[data-sp]").forEach(x => x.onclick = async () => { const id = x.dataset.sp; if (sp[id]) delete sp[id]; else sp[id] = 1; me.sp = sp; saveMe(); x.classList.toggle("on", !!sp[id]); try { await be.setPlayer(uid, {g: me.g, s: me.s, j: me.j, sp}); } catch {} });
       return;
     }
   }
   let lastSig = "";
-  be.subscribe(st => { D = derive(st); const ms = membership(D, uid), sig = ms ? ms.id + (ms.c.ok ? 1 : 0) + ms.c.filled : "";
+  be.subscribe(st => { D = derive(st); const sig = membership(D, uid).map(m => m.id + (m.c.ok ? 1 : 0) + m.c.filled).join();
     const changed = sig !== lastSig; lastSig = sig;
-    if (stage === "match" || (stage === "card" && changed) || (D.closed && stage !== "card")) { if (!document.activeElement || document.activeElement.tagName !== "INPUT") draw(); } });
+    if ((stage === "pick" && !$("#jn")) || (stage === "card" && changed) || (D.closed && stage !== "card")) { if (!document.activeElement || document.activeElement.tagName !== "INPUT") draw(); } });
   draw();
 }
-function cardHTML(me, c, ms) {
-  const sk = me.s ? SK[me.s] : null, ws = c ? c.ws : [me.pw || "ibr"], regs = new Set(ws.map(REG));
+function cardHTML(me, ms) {
+  ms = ms || [];
+  const sk = me.s ? SK[me.s] : null, ws = [...new Set(ms.flatMap(m => m.c.ws))], regs = new Set(ws.map(REG));
   const hl = RK.map(r => `<path d="${MAP.r[r]}" fill="${regs.has(r) ? "#3DDC97" : "rgba(242,201,140,.18)"}" stroke="rgba(214,255,238,.6)" stroke-width="2"/>`).join("");
   const dots = ws.map(w => { const [x, y] = MAP.w[w].t; return `<circle cx="${x}" cy="${y}" r="11" fill="#fff"/>`; }).join("");
   const d = new Date().toLocaleDateString(LANG === "ar" ? "ar-OM" : "en-GB", {day: "numeric", month: "long", year: "numeric"});
+  const rows = ms.slice(0, 3).map(m => `<div class="prow"><span class="pno" style="background:${P[m.c.p].c}">${m.c.seed ? String(m.c.no).padStart(2, "0") : "C"}</span><b>${esc(projTitle(m.c))}</b><span class="pid">${m.id}<small>${L("Member", "العضو")} #${m.n}</small></span></div>`).join("")
+    + (ms.length > 3 ? `<div class="pmore">+${ms.length - 3} ${L("more", "أخرى")}</div>` : "");
   return `<div class="ccard" dir="${LANG === "ar" ? "rtl" : "ltr"}" data-l="${LANG}" style="${LANG === "ar" ? "letter-spacing:0;font-family:Tajawal,sans-serif" : ""}">${DUNES(.25).replace('class="dunes"', 'class="dn" width="1110" height="700"')}
     <svg class="mp" width="300" height="430" viewBox="0 0 ${MAP.vb[0]} ${MAP.vb[1]}" xmlns="http://www.w3.org/2000/svg">${hl}${dots}</svg>
     <div class="ctop"><img src="${LOGO}" alt=""><img class="al" src="${ALOGO_S}" alt="ATHAR"></div>
-    <div class="ro">${c && c.seed ? L(`PROJECT ${String(c.no).padStart(2, "0")} · MEMBERSHIP · LIVE TRIAL`, `عضوية المشروع ${c.no} · تجربة حيّة`) : L("PROJECT MEMBERSHIP · LIVE TRIAL", "عضوية مشروع · تجربة حيّة")}</div>
-    <h4>${c ? esc(projTitle(c)) : "—"}</h4>
-    <div class="mid">${ms ? `<span>${L("MEMBER ID", "رقم العضوية")}</span><b>${ms.id}</b><span>${L("Member", "العضو رقم")} #${ms.n}</span>` : ""}</div>
+    <div class="ro">${L("PROJECT MEMBERSHIP · LIVE TRIAL", "عضوية المشاريع · تجربة حيّة")}</div>
+    <h4>${sk ? esc(L(sk.en, sk.ar)) : "—"}</h4>
     <div class="nm"><small>${L("NAME", "الاسم")}</small>${esc(me.n || "")}</div>
-    <div class="fl"><div><small>${L("DISCIPLINE", "التخصص")}</small><b>${sk ? esc(L(sk.en, sk.ar)) : "—"}</b></div>
-      <div><small>${L("WILAYAT", "الولاية")}</small><b>${esc(c ? wsName(c, LANG) : L(W[ws[0]].en, W[ws[0]].ar))}</b></div>
-      <div><small>${L("PILLAR", "الركيزة")}</small><b>${c ? esc(L(P[c.p].en, P[c.p].ar)) : "—"}</b></div></div>
+    <div class="plist"><small>${L(ms.length === 1 ? "MY PROJECT" : "MY PROJECTS", ms.length === 1 ? "مشروعي" : "مشاريعي")}</small>${rows || "—"}</div>
     <div class="cft"><div class="cs"><img class="pm" alt="PRISM" src="${PMARK}"><b>${L("MBA Postgraduate Team", "فريق طلبة الماجستير")}</b><small>${L("Leadership and Innovation", "القيادة والابتكار")}</small></div>
       <div class="cd">${d}<small><bdi>PRISM</bdi> · ${L("Desk 4", "الطاولة 4")}</small></div>
       <div class="cs r"><img class="ul" alt="" src="${LOGO}"><b>${L("Department of Economics and Business Administration", "قسم الاقتصاد وإدارة الأعمال")}</b><small>${L("UTAS Ibra", "جامعة التقنية والعلوم التطبيقية – إبراء")}</small></div></div><div class="bar"></div></div>`;
 }
-async function downloadCard(me, c, ms) {
+async function downloadCard(me, ms) {
   toast(L("Preparing your card…", "جارٍ تجهيز البطاقة…"));
   try {
     if (!window.html2canvas) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
     if (!window.jspdf) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
-    const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-3000px;top:0"; host.innerHTML = cardHTML(me, c, ms); document.body.appendChild(host);
+    const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-3000px;top:0"; host.innerHTML = cardHTML(me, ms); document.body.appendChild(host);
     await document.fonts.ready;
     await Promise.all([...host.querySelectorAll("svg")].map(svg => new Promise(ok => {
       const img = new Image(); img.className = svg.getAttribute("class") || ""; img.width = +svg.getAttribute("width"); img.height = +svg.getAttribute("height");
@@ -955,7 +1002,7 @@ async function downloadCard(me, c, ms) {
     host.remove();
     const pdf = new jspdf.jsPDF({orientation: "landscape", unit: "px", format: [1110, 700]});
     pdf.addImage(cv.toDataURL("image/jpeg", .93), "JPEG", 0, 0, 1110, 700);
-    pdf.save(ms ? `${ms.id}-Membership.pdf` : "ATHAR-Membership-Card.pdf");
+    pdf.save(ms && ms.length ? `ATHAR-Membership-${ms.map(m => m.id.replace("ATHAR-", "")).join("_")}.pdf` : "ATHAR-Membership-Card.pdf");
   } catch (e) { console.warn(e); toast(L("Could not create the PDF. Take a screenshot instead.", "تعذّر إنشاء الملف. التقط صورة للشاشة بدلًا من ذلك.")); }
 }
 
@@ -984,7 +1031,7 @@ function Admin(be) {
       const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
       const rows = [["type", "id", "challenge", "wilayat", "pillar", "group", "skills", "members", "support", "launched", "hidden"].join(",")];
       allC.forEach(c => { const x = D.list.find(y => y.id === c.id); rows.push(["challenge", c.id, c.seed ? c.en : c.t, W[c.w] && W[c.w].en, P[c.p] && P[c.p].en, c.seed ? "starter" : c.g, x ? [...x.skills].join("|") : "", x ? x.members.length : 0, x ? x.tokens : 0, x && x.ok ? "yes" : "no", S.hid[c.id] ? "yes" : "no"].map(q).join(",")); });
-      Object.entries(S.pl).forEach(([u, p]) => rows.push(["consultant", u, "", "", "", p.g, p.s, p.j, Object.keys(p.sp || p.tk || {}).join("|"), "", ""].map(q).join(",")));
+      Object.entries(S.pl).forEach(([u, p]) => rows.push(["consultant", u, "", "", "", p.g, p.s, joinedIds(p).join("|"), Object.keys(p.sp || p.tk || {}).join("|"), "", ""].map(q).join(",")));
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.join("\n")], {type: "text/csv"})); a.download = "athar-live.csv"; a.click();
     };
   }
