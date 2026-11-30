@@ -472,6 +472,10 @@ body.has-demo .cert-view{padding-top:calc(62px + env(safe-area-inset-top,0px))}
 .c-sig{border-top:.07em solid var(--ink);padding-top:.4em;font-size:.85em;font-weight:700;text-align:left;min-height:4.3em;line-height:1.3}
 .c-sig.r{text-align:right}
 .c-sig small{display:block;font-weight:500;color:var(--ink-2)}
+.c-sigw{display:flex;flex-direction:column}
+.c-mark{height:3.3em;width:auto;display:block;align-self:flex-start;margin-bottom:.15em}
+.c-ulogo{height:3.1em;width:auto;display:block;align-self:flex-end;margin-bottom:.3em}
+
 .c-seal{width:5.4em;height:5.4em;display:block}
 .c-mid{display:flex;flex-direction:column;align-items:center;gap:.25em}
 .c-date{font-size:.82em;font-weight:700;color:var(--ink-2);white-space:nowrap}
@@ -526,6 +530,25 @@ html[dir=rtl] .hold .v{text-align:left}
 .duel .side.r .bia{text-align:right}
 .tape .ta{font-family:"Tajawal",sans-serif;letter-spacing:0;direction:rtl;unicode-bidi:isolate}
 .vtabs .ta{font-family:"Tajawal",sans-serif;margin-left:.3em;opacity:.85;letter-spacing:0}
+
+/* Portrait big screen (e.g. 2160x3840 vertical TV): stack the panels */
+@media (orientation:portrait) and (min-width:700px){
+  body.v-screen{font-size:clamp(12px,1.6vw,72px)}
+  body.v-screen .s-main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}
+  body.v-screen .aside{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+}
+
+/* Certificate in PRISM desk colours */
+.sheet{--dc:#F68922;--dd:#B84A0C}
+.sheet .c-frame::after{border-color:var(--dc)}
+.sheet .c-k span{color:var(--dc)}
+.sheet .c-or{left:-1.2%;bottom:-1.8%;width:14%;top:auto}
+.sheet .c-bl{right:-1.5%;top:-2.5%;width:16%;bottom:auto}
+.c-spec{position:absolute;left:0;right:0;top:0;height:1.3%;display:flex}
+.c-spec i{flex:1}.c-spec i:nth-child(1){background:#F68922}.c-spec i:nth-child(2){background:#3B56A8}.c-spec i:nth-child(3){background:#E5484D}.c-spec i:nth-child(4){background:#12A36B}
+.c-pr{margin-top:.45em;display:inline-block;background:var(--dc);color:#fff;border-radius:99px;padding:.22em .9em;font-size:.72em;font-weight:800;letter-spacing:.14em}
+.c-pr b{font-weight:900}
+.sheet[dir=rtl] .c-pr{letter-spacing:0;font-family:"Tajawal",sans-serif;font-size:.82em}
 </style>
 </head>
 <body>
@@ -868,8 +891,8 @@ function confetti(ms = 5000, origin) {
 }
 
 /* ---------------- certificate of appreciation ---------------- */
-const CERT_OR = `<img class="c-or" alt="" aria-hidden="true" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 60 140 180" width="140" height="180"><path d="M10 68H62Q72 68 72 78V146Q72 158 80 166L132 220Q112 240 86 240A86 86 0 0 1 0 154V78Q0 68 10 68Z" fill="#F68922"/><path d="M22 214L76 162L132 220Q112 240 86 240Q48 240 22 214Z" fill="#E66926"/></svg>')}">`;
-const CERT_BL = `<img class="c-bl" alt="" aria-hidden="true" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="84 0 86 220" width="86" height="220"><path d="M84 12Q84 0 94 6L164 72Q170 78 170 86V160A80 80 0 0 1 148 214L92 156Q84 148 84 136Z" fill="#3B56A8"/><path d="M84 140L168 76Q170 80 170 86V160A80 80 0 0 1 148 214L92 156Q84 148 84 140Z" fill="#2A338E"/></svg>')}">`;
+const CERT_OR = `<img class="c-or" alt="" aria-hidden="true" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%2215%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22200%22%20r%3D%2258%22%20stroke%3D%22%2312A36B%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22200%22%20r%3D%2282%22%20stroke%3D%22%23E5484D%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22200%22%20r%3D%22106%22%20stroke%3D%22%233B56A8%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22200%22%20r%3D%22130%22%20stroke%3D%22%23F68922%22/%3E%3C/g%3E%3C/svg%3E"><div class="c-spec"><i></i><i></i><i></i><i></i></div>`;
+const CERT_BL = `<img class="c-bl" alt="" aria-hidden="true" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%3E%3Cpath%20d%3D%22M0%20150%20L70%20126%22%20stroke%3D%22%23C9CEE3%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22/%3E%3Cg%20stroke-width%3D%2211%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M92%20108%20L210%2022%22%20stroke%3D%22%23F68922%22/%3E%3Cpath%20d%3D%22M95%20115%20L210%2064%22%20stroke%3D%22%233B56A8%22/%3E%3Cpath%20d%3D%22M97%20122%20L210%20106%22%20stroke%3D%22%23E5484D%22/%3E%3Cpath%20d%3D%22M96%20129%20L210%20148%22%20stroke%3D%22%2312A36B%22/%3E%3C/g%3E%3Cpath%20d%3D%22M88%2058%20L130%20152%20L46%20152%20Z%22%20fill%3D%22%23F68922%22%20stroke%3D%22%23141A4D%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M88%2080%20L114%20140%20L62%20140%20Z%22%20fill%3D%22%23ffffff%22%20opacity%3D%22.28%22/%3E%3C/svg%3E">`;
 const CERT_SEAL = `<svg class="c-seal" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2l9 10 13-4 3 13 13 3-4 13 10 9-10 9 4 13-13 3-3 13-13-4-9 10-9-10-13 4-3-13-13-3 4-13-10-9 10-9-4-13 13-3 3-13 13 4z" fill="#F68922"/><circle cx="50" cy="50" r="31" fill="#fff"/><circle cx="50" cy="50" r="27" fill="none" stroke="#2A338E" stroke-width="1.6" stroke-dasharray="3 4"/><g transform="translate(42.4 30) scale(.09)"><path d="M10 68H62Q72 68 72 78V146Q72 158 80 166L132 220Q112 240 86 240A86 86 0 0 1 0 154V78Q0 68 10 68Z" fill="#F68922"/><path d="M22 214L76 162L132 220Q112 240 86 240Q48 240 22 214Z" fill="#E66926"/><path d="M84 12Q84 0 94 6L164 72Q170 78 170 86V160A80 80 0 0 1 148 214L92 156Q84 148 84 136Z" fill="#3B56A8"/><path d="M84 140L168 76Q170 80 170 86V160A80 80 0 0 1 148 214L92 156Q84 148 84 140Z" fill="#2A338E"/></g><text x="50" y="63" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-weight="800" font-size="5.8" letter-spacing=".8" fill="#2A338E">THANK YOU</text></svg>`;
 function chartSrc(series, color = "#F68922") {
   const pts = series.length > 1 ? series : [{p: BASE}, ...series, {p: BASE}];
@@ -900,7 +923,7 @@ function showCert(i, D) {
     <div class="sheet-wrap"><div class="sheet"${ar ? ' dir="rtl" lang="ar"' : ""}>
       <div class="c-frame"></div>${CERT_OR}${CERT_BL}
       <div class="c-in">
-        <div class="c-head"><img class="c-logo" src="${LOGO_SRC}" alt="University of Technology and Applied Sciences, Ibra"><div class="c-k">${L("Certificate of <span>Appreciation</span>", "شهادة <span>تقدير</span>")}</div></div>
+        <div class="c-head"><img class="c-logo" src="${LOGO_SRC}" alt="University of Technology and Applied Sciences, Ibra"><div class="c-pr"><b>PRISM</b> · ${L("DESK 1 · IDEA EXCHANGE", "الطاولة 1 · بورصة الأفكار")}</div><div class="c-k">${L("Certificate of <span>Appreciation</span>", "شهادة <span>تقدير</span>")}</div></div>
         <div class="c-body">
           <div>
             <div class="c-lead">${L("Idea Exchange · proudly presented to", "بورصة الأفكار · تُقدَّم بكل فخر إلى")}</div>
@@ -921,7 +944,7 @@ function showCert(i, D) {
               <div><b dir="ltr">${i.rCount ? f1(i.ace) + "/3" : "—"}</b><span>${L("ACE pitch", "تقييم العرض")}</span></div>
             </div></div>
         </div>
-        <div class="c-foot"><div class="c-sig">${L("MBA Postgraduate Team<small>Leadership and Innovation</small>", "فريق طلبة الماجستير<small>القيادة والابتكار</small>")}</div><div class="c-mid">${CERT_SEAL}<div class="c-date">${day}</div></div><div class="c-sig r">${ar ? `${DEPT_AR}<small>جامعة التقنية والعلوم التطبيقية – إبراء</small>` : `${esc(CONFIG.department)}<small>UTAS Ibra</small>`}</div></div>
+        <div class="c-foot"><div class="c-sigw"><img class="c-mark" alt="PRISM" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22250%22%20height%3D%2266%22%20viewBox%3D%220%200%20250%2066%22%3E%3Cpath%20d%3D%22M8%2054%20C%2070%2044%2C%20140%2062%2C%20244%2046%22%20fill%3D%22none%22%20stroke%3D%22%23141A4D%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M2%2031%20L30%2029%22%20stroke%3D%22%239AA0BD%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3Cg%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M45%2027%20L86%2012%22%20stroke%3D%22%23F68922%22/%3E%3Cpath%20d%3D%22M46%2029%20L86%2022%22%20stroke%3D%22%233B56A8%22/%3E%3Cpath%20d%3D%22M46%2031%20L86%2032%22%20stroke%3D%22%23E5484D%22/%3E%3Cpath%20d%3D%22M45%2033%20L86%2042%22%20stroke%3D%22%2312A36B%22/%3E%3C/g%3E%3Cpath%20d%3D%22M36%208%20L57%2046%20L15%2046%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23141A4D%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Ctext%20x%3D%2294%22%20y%3D%2240%22%20font-family%3D%22Arial%20Black%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22900%22%20font-style%3D%22italic%22%20font-size%3D%2227%22%20letter-spacing%3D%222%22%20fill%3D%22%23141A4D%22%3EPRISM%3C/text%3E%3C/svg%3E"><div class="c-sig">${L("MBA Postgraduate Team<small>Leadership and Innovation</small>", "فريق طلبة الماجستير<small>القيادة والابتكار</small>")}</div></div><div class="c-mid">${CERT_SEAL}<div class="c-date">${day}</div></div><div class="c-sigw"><img class="c-ulogo" alt="University of Technology and Applied Sciences" src="${LOGO_SRC}"><div class="c-sig r">${ar ? `${DEPT_AR}<small>جامعة التقنية والعلوم التطبيقية – إبراء</small>` : `${esc(CONFIG.department)}<small>UTAS Ibra</small>`}</div></div></div>
       </div></div></div>
     <p class="cv-hint">${L("Tap “Download PDF” to save an A4 landscape PDF to your phone (Downloads or Files). Open it from there to share or print.", "اضغط «تحميل PDF» لحفظ الشهادة بحجم A4 على هاتفك (في التنزيلات أو الملفات)، ثم افتحها من هناك للمشاركة أو الطباعة.")}</p>`;
   document.body.appendChild(v);
