@@ -202,6 +202,16 @@ body.v-screen{background:radial-gradient(120% 90% at 20% 10%,#0B3A2F 0%,var(--ni
 
 .sum2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1em;min-height:0}
 .sumr{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1em;min-height:0}
+.sumr .two{display:grid;grid-template-columns:1fr 1fr;gap:1.2em}
+.skills.one{grid-template-columns:1fr!important;gap:.18em!important}.skills.one .sk{font-size:.8em}
+.own{display:flex;flex-direction:column;gap:.4em}
+.orow{display:grid;grid-template-columns:.7em minmax(0,1fr) auto;gap:.6em;align-items:center;background:rgba(255,255,255,.05);border-radius:10px;padding:.35em .7em}
+.orow i{width:.7em;height:.7em;border-radius:50%;background:var(--pc)}
+.orow b{display:block;font-size:.95em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow small{color:#7FAA9C;font-size:.78em;font-weight:600}
+.orow .v{font-weight:800;color:#BFE9D8;white-space:nowrap;font-size:.9em;display:flex;gap:.5em;align-items:center}
+.orow .go{background:var(--pc);color:#04201A;border-radius:99px;padding:.05em .55em;font-size:.85em}
+.omore{color:#9CC3B6;font-weight:700;font-size:.9em;padding-left:.3em}
 .sumr .card{overflow:hidden}
 #wl{gap:.2em!important}#wl .trow b{font-size:.92em}#wl .bar{margin-top:.15em}
 .sumr .bign .stat{padding:.45em .7em}.sumr .bign .stat b{font-size:2.1em}
@@ -785,8 +795,8 @@ function Summary(be) {
       <section class="card"><h2>The 9 flagship projects <span class="ar">· المشاريع التسعة</span><small>disciplines that joined · التخصصات المنضمة</small></h2><div class="pf" id="pf"></div></section>
       <div class="sumr">
         <section class="card"><h2>In numbers <span class="ar">· بالأرقام</span></h2><div class="bign" id="bn"></div></section>
-        <section class="card"><h2>By wilayat <span class="ar">· حسب الولاية</span><small>members</small></h2><div id="wl"></div></section>
-        <section class="card"><h2>Disciplines <span class="ar">· التخصصات</span></h2><div class="skills" id="skills"></div></section>
+        <section class="card"><h2>Visitors' challenges <span class="ar">· تحديات الزوار</span><small id="ownn"></small></h2><div class="own" id="own"></div></section>
+        <section class="card two"><div><h2>By wilayat <span class="ar">· حسب الولاية</span></h2><div id="wl"></div></div><div><h2>Disciplines <span class="ar">· التخصصات</span></h2><div class="skills one" id="skills"></div></div></section>
       </div>
     </main></div>`;
   be.subscribe(st => {
@@ -800,9 +810,13 @@ function Summary(be) {
     const mx = Math.max(1, ...Object.values(wm));
     $("#wl").innerHTML = WK.map(k => `<div class="trow" style="grid-template-columns:minmax(0,1fr) auto"><div class="tx"><b>${W[k].en} · <span class="ar">${W[k].ar}</span></b><div class="bar"><i style="width:${wm[k] / mx * 100}%;background:#3DDC97"></i></div></div><span class="v" style="color:#fff">${wm[k]}</span></div>`).join("");
     $("#skills").innerHTML = SKK.map(k => `<div class="sk">${ico(k)}<span>${SK[k].se} · <span class="ar">${SK[k].sa}</span></span><b>${D.skillN[k]}</b></div>`).join("");
-    if (!$("#own")) return;
-    const own = D.list.filter(c => !c.seed).sort((a, b) => b.members.length + b.tokens - a.members.length - a.tokens).slice(0, 4);
-    $("#own").innerHTML = own.length ? own.map(c => `<div class="trow" style="grid-template-columns:.9em minmax(0,1fr) auto"><span style="width:.7em;height:.7em;border-radius:50%;background:${P[c.p].c}"></span><div class="tx"><b>${esc(c.t)}</b><small>${W[c.w].en} · ${W[c.w].ar}</small></div><span class="v">👥 ${c.members.length}</span></div>`).join("") : `<div class="empty">No own challenges yet · لا توجد تحديات بعد</div>`;
+    const own = D.list.filter(c => !c.seed).sort((a, b) => (b.ok - a.ok) || (b.members.length + b.tokens - a.members.length - a.tokens) || (b.ts || 0) - (a.ts || 0));
+    $("#ownn").textContent = own.length ? `${own.length} posted · ${own.length} تحدٍّ` : "";
+    $("#own").innerHTML = own.length ? own.map(c => `<div class="orow" style="--pc:${P[c.p].c}"><i></i><div class="tx"><b>${esc(c.t)}</b><small>📍 ${W[c.w].en} · ${W[c.w].ar} · ${P[c.p].sen}</small></div><span class="v">${c.ok ? `<span class="go">Launched · انطلق</span>` : ""}👥 ${c.members.length}</span></div>`).join("")
+      : `<div class="empty">Visitors can propose their own challenge from the phone.<br><span class="ar">يمكن للزوار اقتراح تحدياتهم من الهاتف.</span></div>`;
+    const box = $("#own"), lim = box.closest(".card").getBoundingClientRect().bottom - 10, rows = [...box.children]; let hidden = 0;
+    rows.forEach(r => { if (r.getBoundingClientRect().bottom > lim) { r.remove(); hidden++; } });
+    if (hidden) { box.lastElementChild && box.lastElementChild.remove(); box.insertAdjacentHTML("beforeend", `<div class="omore">+${hidden + 1} more · و${hidden + 1} أخرى</div>`); }
   });
 }
 function sparks(c) {
