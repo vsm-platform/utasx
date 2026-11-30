@@ -1568,9 +1568,19 @@ function pinGate(box, onOk) {
   }
   return false;
 }
+// Starter ideas the desk can add from the control page (go live straight away, owned by the MBA desk).
+const STARTERS = [
+  ["Smart Campus Parking", "An app showing free parking spots on campus in real time."],
+  ["Green UTAS Ibra", "Solar shades and recycling points across the campus."],
+  ["UTAS Ride Share", "An app that matches students travelling to campus from the same wilayat."],
+  ["Solar Charging Bench", "Campus benches with solar panels to charge phones outdoors."],
+  ["مرشد من الخريجين", "خريجو الجامعة يرشدون الطلاب الحاليين عن بُعد في تخصصاتهم."],
+  ["تطبيق الأندية الطلابية", "تطبيق واحد للأندية والفعاليات وساعات التطوع."],
+  ["صندوق تبادل الكتب", "يتبادل الطلاب الكتب المستعملة بالنقاط بدل شراء كتب جديدة."]
+];
 function Admin(be) {
   document.body.classList.add("v-admin");
-  let D, pending = null;
+  let D, pending = null, dName = "", dPitch = "";
   $("#app").innerHTML = `<div class="app">${deskHeader("Control desk")}<div id="ab"></div></div>`;
   function render(st) {
     D = derive(st);
@@ -1582,6 +1592,12 @@ function Admin(be) {
       <div class="card"><div class="stats"><div><span>Ideas</span><b>${D.ideas.length}</b></div><div><span>Players</span><b>${D.investors.length}</b></div><div><span>Trades</span><b>${D.trades.length}</b></div><div><span>Staff pts</span><b>${f0(D.sT)}</b></div><div><span>Student pts</span><b>${f0(D.uT)}</b></div><div><span>Leader</span><b>${esc(D.ideas[0]?.sym || "—")}</b></div></div></div>
       <div class="card"><h3>Approval queue ${D.pending.length ? `<span class="cnt">${D.pending.length}</span>` : ""}</h3><p>New ideas appear on the big screen only after you approve them.</p>
         <ul class="ilist">${D.pending.map(i => `<li><span class="tick">${esc(i.sym)}</span><span class="nm"><b>${esc(i.name)}</b><small>${esc(i.pitch)} · ${esc(i.ownerName)} (${i.group})</small></span><button class="ok" data-ok="${i.id}">Approve</button><button class="x" data-rej="${i.id}">Reject</button></li>`).join("") || `<li style="color:var(--ink-3)">Nothing waiting.</li>`}</ul></div>
+      <div class="card"><h3>Starter ideas</h3><p>Add ideas so the first visitors see a live market. They go live straight away under “MBA Desk”.</p>
+        <div class="row-b"><button class="btn orange" id="b-start">Add our ${STARTERS.length} starter ideas</button></div>
+        <p style="margin:12px 0 6px"><b>Or add one idea</b></p>
+        <input id="s-n" maxlength="40" placeholder="Idea name (max 40)" value="${esc(dName)}" style="width:100%;margin-bottom:6px">
+        <input id="s-p" maxlength="90" placeholder="One-line description (max 90)" value="${esc(dPitch)}" style="width:100%;margin-bottom:6px">
+        <div class="row-b"><button class="btn" id="b-add1">Add idea</button></div></div>
       <div class="card"><h3>Live pitch</h3>
         ${P ? `<div class="livebox"><div><b>${P.phase === "pitch" ? "Pitching now" : "Audience is rating"}: ${esc(P.idea.name)}</b><span id="plt">${P.left}s left · ${P.idea.rCount} ratings</span></div><button class="btn ghost sm" id="p-end">End</button></div>` : ""}
         <p>Tap “Certificate” to open and print a thank-you certificate for that idea’s owner. Tap “Pitch” next to an idea when its owner steps up. The big screen shows a ${CONFIG.pitchSeconds}-second countdown, then opens ACE rating on every phone for ${CONFIG.rateSeconds} seconds.</p>
@@ -1594,6 +1610,26 @@ function Admin(be) {
     </div>`;
     const bell = (type, extra = {}) => be.setMarket({...extra, bell: {type, at: be.now(), id: rid()}});
     $("#b-up").onclick = () => bell("update").then(() => toast("Bell rung."));
+    const takenSyms = () => new Set(Object.values(D.raw.ideas || {}).map(i => i.sym));
+    const addDesk = async (name, pitch, taken) => {
+      const sym = makeSymbol(name, taken); taken.add(sym);
+      await be.listIdea({name, pitch, sym, ownerId: "desk-" + rid(), ownerName: "MBA Desk", group: "student", total: 0, status: "live"});
+    };
+    $("#s-n").oninput = e => dName = e.target.value; $("#s-p").oninput = e => dPitch = e.target.value;
+    $("#b-start").onclick = async () => {
+      const have = new Set(Object.values(D.raw.ideas || {}).map(i => (i.name || "").trim()));
+      const todo = STARTERS.filter(([n]) => !have.has(n));
+      if (!todo.length) return toast("The starter ideas are already in the market.");
+      $("#b-start").disabled = true;
+      const taken = takenSyms();
+      for (const [n, pt] of todo) await addDesk(n, pt, taken);
+      toast(`${todo.length} starter ideas added. They are live now.`);
+    };
+    $("#b-add1").onclick = async () => {
+      const n = dName.trim(), pt = dPitch.trim();
+      if (n.length < 3 || pt.length < 5) return toast("Write the idea name and a short description first.");
+      dName = dPitch = ""; await addDesk(n, pt, takenSyms()); toast("Idea added. It is live now.");
+    };
     $("#b-open") && ($("#b-open").onclick = () => bell("open", {status: "open"}).then(() => toast("Market reopened.")));
     $("#b-close") && ($("#b-close").onclick = () => ask("#cf", "Close the market and announce the winners?", "Ring closing bell", () => bell("close", {status: "closed", closedAt: be.now(), pitch: null})));
     $("#b-reset").onclick = () => ask("#cf2", "Delete all ideas, players, ratings and trades? This cannot be undone.", "Yes, reset", () => be.reset(false));
