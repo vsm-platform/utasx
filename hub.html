@@ -66,7 +66,14 @@ header .login{grid-column:3;justify-self:end}
 .join{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:22px;width:100%;padding:16px;border-radius:16px;border:0;font-weight:800;font-size:1.05rem;transition:transform .2s var(--ease),filter .2s}
 .join:active{transform:scale(.98)}
 .join svg{width:20px;height:20px;transition:transform .3s var(--ease)}
-.join:hover svg{transform:translateX(4px)}
+.join:hover svg{transform:scale(1.2)}
+.stud{display:block;text-align:center;margin-top:12px;font-size:.86rem;font-weight:700;color:var(--mut)}
+.stud:hover{color:#fff}
+.choice{display:grid;gap:10px;margin-top:18px}
+.choice button{width:100%;padding:14px;border-radius:14px;font-weight:800;font-size:.98rem;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);text-align:left;display:grid;gap:3px}
+.choice button small{font-weight:600;color:var(--mut);font-size:.8rem}
+.choice button.pri{border:0;color:#1A1030;background:linear-gradient(135deg,#FFB067,#F68922 45%,#22D3EE)}
+.choice button.pri small{color:#2A1A40}
 .ei .join{color:#1A1030;background:linear-gradient(135deg,#FFB067,#F68922 55%,#E06D0A);box-shadow:0 16px 34px -14px rgba(246,137,34,.8)}
 .iq .join{color:#04121A;background:linear-gradient(135deg,#7DF0FF,#22D3EE 50%,#8B5CF6);box-shadow:0 16px 34px -14px rgba(34,211,238,.7)}
 /* lecturer panel */
@@ -120,7 +127,7 @@ footer b{color:#A7ACD6}
     <div class="kick">Leadership and Innovation</div>
     <h1 class="course">Communicating and Negotiating in the <em>Dynamic Global World</em></h1>
     <div class="prog"><i></i>Dr. Reshma's class · UTAS Ibra<i></i></div>
-    <p class="lead">Two live classroom experiences — one for the heart, one for the mind. Join on your phone and get your own personal report.</p>
+    <p class="lead">Two live classroom experiences — one for the heart, one for the mind. Press <b style="color:#fff">Start in class</b> to play the introduction on the projector; students then scan the QR code and join.</p>
   </section>
 
   <div class="lbar" id="lbar"><span>Signed in as <b>lecturer</b> on this device for 12 hours — the desks and reports open without asking for the PIN again.</span><span class="sp"></span><button id="logout">Sign out</button></div>
@@ -138,7 +145,7 @@ footer b{color:#A7ACD6}
       <div class="sub">How well do you know yourself — and others?</div>
       <p>25 honest statements across Goleman's five areas: self-awareness, self-regulation, motivation, empathy and social skills.</p>
       <div class="facts"><span>≈ 5 minutes</span><span>25 statements</span><span>5 areas</span><span>8-page personal report</span></div>
-      <a class="join" href="ei.html#play">Join as a student <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button class="join" data-app="ei"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Start in class</button><a class="stud" href="ei.html#play">Student? Join on your phone →</a>
       <div class="lect">
         <div class="stats"><div><span>Finished</span><b id="eiDone">–</b></div><div><span>In progress</span><b id="eiProg">–</b></div><div><span>Class EI</span><b id="eiAvg">–</b></div></div>
         <div class="btns">
@@ -160,7 +167,7 @@ footer b{color:#A7ACD6}
       <div class="sub">How fast and sharp is your thinking?</div>
       <p>24 timed puzzles in six kinds of thinking: logic, numbers, patterns, creative, spatial and memory — with animated visual challenges.</p>
       <div class="facts"><span>≈ 12 minutes</span><span>24 puzzles</span><span>6 areas</span><span>Answers in your PDF</span></div>
-      <a class="join" href="iq.html#play">Join as a student <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button class="join" data-app="iq"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Start in class</button><a class="stud" href="iq.html#play">Student? Join on your phone →</a>
       <div class="lect">
         <div class="stats"><div><span>Finished</span><b id="iqDone">–</b></div><div><span>Solving now</span><b id="iqProg">–</b></div><div><span>Class index</span><b id="iqAvg">–</b></div></div>
         <div class="btns">
@@ -182,6 +189,8 @@ footer b{color:#A7ACD6}
   <div class="err" id="pe"></div>
   <button class="go">Sign in</button><br><button type="button" class="x" id="cancel">Cancel</button>
 </form></div>
+
+<div class="modal" id="smod"><div class="box" id="sbox"></div></div>
 
 <script>
 const PIN = "2026";
@@ -213,7 +222,8 @@ document.querySelectorAll(".card").forEach(card => {
 });
 
 /* lecturer login: one PIN unlocks both apps (their desks read these flags) */
-let fbStarted = false;
+let fbStarted = false, DB = null, pending = null, statsP = null;
+const COUNTS = {ei: {done: 0, prog: 0}, iq: {done: 0, prog: 0}};
 function setAdmin(on) {
   document.body.classList.toggle("admin", on);
   const b = $("#loginBtn"); b.classList.toggle("on", on); b.querySelector("span").textContent = on ? "Lecturer mode" : "Lecturer login";
@@ -223,27 +233,58 @@ function setAdmin(on) {
 }
 const modal = $("#modal");
 $("#loginBtn").onclick = () => { if (document.body.classList.contains("admin")) { document.getElementById("lbar").scrollIntoView({behavior: "smooth", block: "center"}); return; } modal.classList.add("on"); $("#pin").value = ""; $("#pe").textContent = ""; setTimeout(() => $("#pin").focus(), 60); };
-$("#cancel").onclick = () => modal.classList.remove("on");
+$("#cancel").onclick = () => { pending = null; modal.classList.remove("on"); };
 modal.onclick = e => { if (e.target === modal) modal.classList.remove("on"); };
-$("#pf").onsubmit = e => { e.preventDefault(); if ($("#pin").value === PIN) { modal.classList.remove("on"); setAdmin(true); } else { $("#pe").textContent = "Wrong PIN — try again."; const b = $(".box"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); } };
+$("#pf").onsubmit = e => { e.preventDefault(); if ($("#pin").value === PIN) { modal.classList.remove("on"); setAdmin(true); if (pending) { const a = pending; pending = null; setTimeout(() => start(a), 400); } } else { $("#pe").textContent = "Wrong PIN — try again."; const b = $(".box"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); } };
 $("#logout").onclick = () => setAdmin(false);
 { let t = 0; try { t = +localStorage.getItem("utasx-lect") || 0; } catch {} if (ss.get("hub-admin") === "1" || Date.now() - t < 12 * 3600e3) setAdmin(true); }
 
 /* live counts for the lecturer */
-async function startStats() {
-  if (fbStarted) return; fbStarted = true;
+function startStats() { return statsP || (statsP = startStats0()); }
+async function startStats0() {
+  fbStarted = true;
   try {
     await loadScript("https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js");
     await loadScript("https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js");
-    firebase.initializeApp(FB); const db = firebase.database();
+    firebase.initializeApp(FB); const db = firebase.database(); DB = db;
     const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
     const wire = (root, pre, suffix) => db.ref(root + "/people").on("value", s => {
       const ps = Object.values(s.val() || {}), done = ps.filter(p => p.done);
-      $("#" + pre + "Done").textContent = done.length; $("#" + pre + "Prog").textContent = ps.length - done.length;
+      $("#" + pre + "Done").textContent = done.length; $("#" + pre + "Prog").textContent = ps.length - done.length; COUNTS[root] = {done: done.length, prog: ps.length - done.length, ready: 1};
       const v = avg(done.map(p => +p.overall).filter(n => !isNaN(n))); $("#" + pre + "Avg").textContent = v == null ? "–" : v + suffix;
     }, () => {});
     wire("ei", "ei", "%"); wire("iq", "iq", "");
   } catch (e) { console.warn("stats unavailable", e); }
+}
+
+/* "Start in class": lecturer login → choose new or continue → open the big screen (intro → QR) */
+const NAMES = {ei: "The Leader Within", iq: "MindSpark"};
+const smod = $("#smod");
+smod.onclick = e => { if (e.target === smod) smod.classList.remove("on"); };
+document.querySelectorAll(".join[data-app]").forEach(b => b.onclick = () => start(b.dataset.app));
+const go = app => { document.body.style.transition = "opacity .5s"; document.body.style.opacity = "0"; setTimeout(() => location.href = app + ".html", 450); };
+async function start(app) {
+  if (!document.body.classList.contains("admin")) { pending = app; $("#loginBtn").click(); return; }
+  await startStats();
+  for (let k = 0; k < 20 && DB && !COUNTS[app].ready; k++) await new Promise(r => setTimeout(r, 150));
+  const c = COUNTS[app], total = c.done + c.prog;
+  if (!DB || !total) { if (DB) await DB.ref(app + "/settings").update({open: true}).catch(() => {}); go(app); return; }
+  $("#sbox").innerHTML = `<div class="kick" style="opacity:1;animation:none">Start in class</div><h3>${NAMES[app]}</h3>
+    <p>There are already <b style="color:#fff">${c.done} finished</b>${c.prog ? ` and <b style="color:#fff">${c.prog} unfinished</b>` : ""} answers from an earlier session.</p>
+    <div class="choice"><button class="pri" id="sNew">Start a new session<small>Clear the old answers · Thinker/Leader numbers restart from 1</small></button>
+      <button id="sCont">Continue the current session<small>Keep the existing answers</small></button></div>
+    <button type="button" class="x" id="sX">Cancel</button>`;
+  smod.classList.add("on");
+  $("#sX").onclick = () => smod.classList.remove("on");
+  $("#sCont").onclick = () => go(app);
+  $("#sNew").onclick = async () => {
+    if (!confirm("Delete all " + total + " answers of " + NAMES[app] + "?\nDownload the CSV from the Control desk first if you need them.")) return;
+    try {
+      await DB.ref(app + "/people").remove(); await DB.ref(app + "/counter").set(0);
+      await DB.ref(app + "/settings").update(app === "iq" ? {open: true, live: true, spot: -1, spotAns: false} : {open: true, live: true});
+    } catch (e) { alert("Could not clear the old answers — check the internet connection."); return; }
+    go(app);
+  };
 }
 </script>
 </body>
