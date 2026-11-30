@@ -168,6 +168,19 @@ select{width:100%;padding:12px;border-radius:14px;border:1.5px solid var(--line)
 .qrp p.ar{font-family:Tajawal;font-size:20pt;margin-top:2mm}
 .qrp:last-of-type{page-break-after:auto}
 @media print{body{background:#fff}.noprint{display:none!important}.qrp{margin:0}@page{size:A4;margin:0}}
+@media (max-width:699px){
+  .scr{position:absolute;min-height:100%;font-size:2.5vw;overflow:visible;grid-template-columns:minmax(0,1fr)}
+  html,body{overflow-x:clip}.tape{overflow:hidden}
+  .sh{flex-wrap:wrap;padding:1em 1em .4em;gap:.8em}
+  .sh h1{font-size:2.6em}
+  .sh .kp{margin-inline-start:0;width:100%;justify-content:space-around}
+  .sm{padding:.2em .8em 1em;grid-template-columns:minmax(0,1fr)}
+  .strip{grid-template-columns:minmax(0,1fr)}
+  .stage{min-height:60vh;grid-template-columns:minmax(0,1fr)}
+  .names{font-size:.85em}
+  .cols{gap:.7em;padding:1em .3em 0}
+  .col .sc{font-size:2.6em}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .ps{border:0;font:inherit;text-align:inherit;cursor:pointer;color:inherit}
