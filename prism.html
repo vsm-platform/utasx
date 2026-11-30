@@ -169,6 +169,17 @@ select{width:100%;padding:12px;border-radius:14px;border:1.5px solid var(--line)
 .qrp:last-of-type{page-break-after:auto}
 @media print{body{background:#fff}.noprint{display:none!important}.qrp{margin:0}@page{size:A4;margin:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.ps{border:0;font:inherit;text-align:inherit;cursor:pointer;color:inherit}
+.ps.cur{outline:2.5px solid var(--c);outline-offset:2px}
+.fin{margin-top:12px;background:#E8F7F0;color:#0A6B45;font-weight:800;border-radius:14px;padding:12px;text-align:center}
+.fnote{margin:8px 0 0;font-size:13px;color:var(--ink-2);text-align:center}
+.cfm{position:fixed;inset:0;z-index:300;background:rgba(10,14,40,.55);display:grid;place-items:center;padding:20px}
+.cfb{background:#fff;border-radius:20px;padding:20px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.cfb h3{margin:0 0 8px;font-family:var(--display);font-size:20px}
+.cfb p{margin:0 0 10px;color:var(--ink-2);line-height:1.5}
+.cfb .warn{background:#FFF4E2;color:#8A4D00;border-radius:12px;padding:8px 10px;font-size:14px}
+.card.ro .stars button{cursor:default}
 </style>
 </head>
 <body>
@@ -356,6 +367,9 @@ function Phone(be, desk) {
   let me = null; try { me = JSON.parse(store.get("pr-me")); if (me) me.team = 0; } catch {}
   let D = null, stage = me ? (desk ? "rate" : "pass") : "setup", sel = {}, comment = "", setupG = me?.g || null, setupT = me?.team ?? 0;
   const mine = () => D ? Object.fromEntries(D.R.filter(r => r.dev === dev).map(r => [r.d, r])) : {};
+  // Final submission: once confirmed, every rating of this phone is marked fin and can no longer be edited.
+  const isFinal = M => store.get("pr-final") === "1" || Object.values(M || mine()).some(r => r.fin);
+  let confirmOpen = false;
   function head() {
     const on = desk || 0;
     return `<div class="pbar">${CONFIG.desks.map(d => `<i class="${d.n === on || !on ? "on" : ""}" style="background:${d.c}"></i>`).join("")}</div>
@@ -372,6 +386,14 @@ function Phone(be, desk) {
           <div class="err" id="se"></div><button class="btn" id="go">${L("Continue", "متابعة")}</button></div></div>`;
       box.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { setupG = b.dataset.g; box.querySelectorAll("[data-g]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
       $("#go").onclick = () => { if (!setupG) return $("#se").textContent = L("Choose Student or Staff.", "اختر: طالب أو موظف."); me = {g: setupG, team: 0}; store.set("pr-me", JSON.stringify(me)); stage = desk ? "rate" : "pass"; draw(); };
+      return;
+    }
+    if (stage === "rate" && desk && isFinal(M)) {
+      const Dk = DK(desk), prev = M[desk];
+      box.innerHTML = `<div class="ph">${head()}
+        <div class="dh" style="--c:${Dk.c};--d:${Dk.d}"><small>🔒 ${L("FINAL", "نهائي")}</small><h1>${esc(dName(desk))}</h1><p>${L("Your ratings are final and can't be changed.", "تقييماتك نهائية ولا يمكن تعديلها.")}</p></div>
+        ${prev ? `<div class="card ro">${CRIT.map(([k, en, ar]) => `<div class="cr"><div class="q"><b>${L(en, ar)}</b></div><div class="stars">${[1, 2, 3, 4, 5].map(v => `<button disabled class="${prev.s[k] >= v ? "on" : ""}">★</button>`).join("")}</div></div>`).join("")}${prev.c ? `<p style="margin:10px 0 0;color:var(--ink-2)">“${esc(prev.c)}”</p>` : ""}</div>` : `<div class="card"><p style="margin:0">${L("You didn't rate this desk before submitting.", "لم تقيّم هذه الطاولة قبل الاعتماد.")}</p></div>`}
+        ${passHTML(M)}</div>`;
       return;
     }
     if (stage === "rate" && desk) {
@@ -403,17 +425,34 @@ function Phone(be, desk) {
     }
     // done / pass
     box.innerHTML = `<div class="ph">${head()}${stage === "done" && desk ? `<div class="dh" style="--c:${DK(desk).c};--d:${DK(desk).d}"><small>✓ ${L("RATED", "تم التقييم")}</small><h1>${esc(dName(desk))}</h1><p>${L("Thank you! Your rating is live on the big screen.", "شكرًا! تقييمك يظهر الآن على الشاشة الكبيرة.")}</p></div>` : ""}
-      ${passHTML(M)}${stage === "done" && desk ? `<button class="btn ghost" id="edit">${L("Edit my rating", "عدّل تقييمي")}</button>` : ""}</div>`;
+      ${passHTML(M)}${stage === "done" && desk && !isFinal(M) ? `<button class="btn ghost" id="edit">${L("Edit my rating", "عدّل تقييمي")}</button>` : ""}</div>`;
     $("#edit") && ($("#edit").onclick = () => { stage = "rate"; draw(); });
   }
   function passHTML(M) {
-    const n = Object.keys(M).length;
+    const n = Object.keys(M).length, fin = isFinal(M);
     return `<div class="card"><h3 style="margin:0 0 4px;font-family:var(--display)">${L("My PRISM Pass", "بطاقة PRISM الخاصة بي")}</h3>
-      <p style="margin:0 0 12px;color:var(--ink-2);font-size:14px">${n >= 4 ? L("All 4 colours collected!", "جمعت الألوان الأربعة!") : L(`${n} of 4 colours · scan the QR at each desk to rate it`, `${n} من 4 ألوان · امسح رمز QR في كل طاولة لتقييمها`)}</p>
-      <div class="pass">${CONFIG.desks.map(d => { const ok = M[d.n]; return `<div class="ps${ok ? " ok" : ""}" style="--c:${d.c}"><span class="o">${ok ? "✓" : ""}</span><b>${esc(dName(d.n))}</b><span>${M[d.n] ? L("Rated", "تم التقييم") : L("Scan its QR", "امسح رمزها")}</span></div>`; }).join("")}</div>
-      ${n >= 4 ? `<div class="full"><b>${L("Full Spectrum!", "الطيف الكامل!")}</b><span>${L("Show this screen at the PRISM banner", "اعرض هذه الشاشة عند لوحة PRISM")}</span></div>` : ""}</div>`;
+      <p style="margin:0 0 12px;color:var(--ink-2);font-size:14px">${n >= 4 ? L("All 4 colours collected!", "جمعت الألوان الأربعة!") : (fin ? L(`${n} of 4 colours`, `${n} من 4 ألوان`) : L(`${n} of 4 colours · tap any desk to rate it`, `${n} من 4 ألوان · اضغط على أي طاولة لتقييمها`))}</p>
+      <div class="pass">${CONFIG.desks.map(d => { const ok = M[d.n]; return `<button type="button" class="ps${ok ? " ok" : ""}${d.n === desk ? " cur" : ""}" data-desk="${d.n}" style="--c:${d.c}"><span class="o">${ok ? "✓" : ""}</span><b>${esc(dName(d.n))}</b><span>${fin ? (ok ? L("Final", "نهائي") : L("Not rated", "لم تُقيَّم")) : ok ? L("Rated · tap to edit", "تم التقييم · اضغط للتعديل") : L("Tap to rate", "اضغط للتقييم")}</span></button>`; }).join("")}</div>
+      ${n >= 4 ? `<div class="full"><b>${L("Full Spectrum!", "الطيف الكامل!")}</b><span>${L("Show this screen at the PRISM banner", "اعرض هذه الشاشة عند لوحة PRISM")}</span></div>` : ""}
+      ${fin ? `<div class="fin">🔒 ${L("Your ratings are final. Thank you!", "تم اعتماد تقييماتك النهائية. شكرًا لك!")}</div>`
+        : n ? `<button class="btn" id="final" style="margin-top:12px;background:#141A4D">${L("Submit my final ratings", "اعتماد التقييم النهائي")}</button><p class="fnote">${L("You can still change your ratings until you submit them as final.", "يمكنك تعديل تقييماتك حتى تعتمدها كتقييم نهائي.")}</p>` : ""}
+      ${confirmOpen ? `<div class="cfm" role="dialog" aria-modal="true"><div class="cfb"><h3>${L("Submit final ratings?", "اعتماد التقييم النهائي؟")}</h3>
+        <p>${L("After you submit, <b>you will not be able to change your ratings again</b>.", "بعد الاعتماد <b>لن تستطيع تعديل تقييماتك مرة أخرى</b>.")}</p>
+        ${n < 4 ? `<p class="warn">${L(`You rated ${n} of 4 desks. Desks you haven't rated can't be rated after you submit.`, `قيّمت ${n} من 4 طاولات. الطاولات التي لم تقيّمها لا يمكن تقييمها بعد الاعتماد.`)}</p>` : ""}
+        <button class="btn" id="cfy" style="background:#141A4D">${L("Yes, submit as final", "نعم، اعتمد التقييم النهائي")}</button><button class="btn ghost" id="cfn">${L("Go back", "رجوع")}</button></div></div>` : ""}</div>`;
   }
-  $("#app").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) { setLang(LANG === "ar" ? "en" : "ar"); draw(); } });
+  $("#app").addEventListener("click", async e => {
+    const b = e.target.closest("[data-lang]"); if (b) { setLang(LANG === "ar" ? "en" : "ar"); draw(); return; }
+    const t = e.target.closest("[data-desk]");
+    if (t) { const n = +t.dataset.desk; if (isFinal(mine()) && !mine()[n]) return toast(L("Your ratings are final.", "تقييماتك نهائية.")); if (n === desk && stage === "rate") return; location.hash = "d" + n; return; }
+    if (e.target.closest("#final")) { confirmOpen = true; draw(); return; }
+    if (e.target.closest("#cfn")) { confirmOpen = false; draw(); return; }
+    if (e.target.closest("#cfy")) {
+      const M = mine(); confirmOpen = false; store.set("pr-final", "1");
+      try { await Promise.all(Object.keys(M).map(n => be.patch(dev + "_" + n, {fin: true}))); } catch {}
+      stage = desk ? "done" : "pass"; draw(); scrollTo({top: 0, behavior: "smooth"}); toast(L("Your ratings are final. Thank you!", "تم اعتماد تقييماتك. شكرًا لك!"));
+    }
+  });
   be.subscribe(st => { D = tally(st); if (!(stage === "rate" && document.activeElement && document.activeElement.id === "cm")) draw(); });
   draw();
 }
