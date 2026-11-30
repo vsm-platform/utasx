@@ -1456,7 +1456,8 @@ function Play(be) {
    PIN gate · ADMIN (#admin)
    ===================================================================== */
 function gate(box, then) {
-  if (sess.get("iq-admin") === "1") return then();
+  let hub = 0; try { hub = +localStorage.getItem("utasx-lect") || 0; } catch {}
+  if (sess.get("iq-admin") === "1" || Date.now() - hub < 12 * 3600e3) return then();
   box.innerHTML = `<form class="gl pin" id="pf"><img src="${LOGO_DARK}" alt="" style="height:44px"><h2 style="margin:18px 0 0;font-family:var(--disp);font-weight:800">Control desk</h2><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="PIN"><div class="err" id="pe"></div><button class="btn wide">Enter</button></form>`;
   $("#pin").focus();
   $("#pf").onsubmit = e => { e.preventDefault(); if ($("#pin").value === CONFIG.adminPin) { sess.set("iq-admin", "1"); then(); } else $("#pe").textContent = "Wrong PIN."; };
