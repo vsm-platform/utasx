@@ -303,7 +303,7 @@ body.preview #hud,body.preview #notes{display:none!important}
 body.presenter{background:#111318;color:#e9eaee;overflow:hidden}
 body.presenter #viewport,body.presenter #hud,body.presenter #notes,body.presenter #progress{display:none!important}
 #pv{position:fixed;inset:0;display:grid;grid-template-rows:60px 1fr;font-family:inherit}
-#pv header{display:flex;align-items:center;gap:16px;padding:0 20px;background:#1b1e25;border-bottom:3px solid #c8102e;font-size:18px}
+#pv header{display:flex;align-items:center;gap:12px;padding:0 16px;white-space:nowrap;background:#1b1e25;border-bottom:3px solid #c8102e;font-size:18px}
 #pv header .sp{flex:1}
 #pv .pill{background:#2a2e38;border-radius:20px;padding:4px 14px;font-weight:700}
 #pvLink.ok{color:#4ade80}#pvLink.off{color:#f87171}
@@ -920,20 +920,20 @@ let rLock=null;
 async function startRemote(fixed){
   if(PREVIEW||PRESENTER)return;
   if(rcode){codeBox(!$('rcode'));return;}
-  try{await fbInit();}catch(e){alert('Remote control needs an internet connection.');return;}
+  try{await fbInit();}catch(e){if(!fixed)alert('Remote control needs an internet connection.');return;}
   let c=fixed?FIXED_CODE:null;if(!c){try{c=sessionStorage.getItem('amsRcode');}catch(e){}}
   if(!c){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';c=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');}
   rcode=c;if(!fixed){try{sessionStorage.setItem('amsRcode',c);}catch(e){}}
   rref=fbdb.ref('amsr/'+rcode);
   try{await rref.child('cmd').remove();await rref.child('lock').remove();await rref.update({created:firebase.database.ServerValue.TIMESTAMP});}
-  catch(e){alert('Could not reach the database. Check the internet and the Firebase rule for "amsr".');rref=null;rcode=null;return;}
+  catch(e){if(!fixed)alert('Could not reach the database. Check the internet and the Firebase rule for "amsr".');rref=null;rcode=null;return;}
   rref.child('lock').on('value',s=>{rLock=s.val()||null;});
   rref.child('cmd').on('child_added',s=>{const m=s.val();s.ref.remove().catch(()=>{});if(!m||!m.ams)return;if(rLock&&m.from!==rLock)return;onCmd(m);});
   let had=false;rref.child('ctl').on('value',s=>{const v=s.val();if(v&&!had){had=true;codeBox(false);}if(!v)had=false;});
   if(!fixed)codeBox(true);sync();
   setInterval(()=>{if(Date.now()-rLast>2500)sync();},3000);
 }
-try{if(!PREVIEW&&!PRESENTER){if(SHOW)setTimeout(()=>startRemote(true),600);else if(sessionStorage.getItem('amsRcode'))setTimeout(startRemote,600);}}catch(e){}
+try{if(!PREVIEW&&!PRESENTER){if(sessionStorage.getItem('amsRcode'))setTimeout(startRemote,600);else setTimeout(()=>startRemote(true),600);}}catch(e){}
 
 function presenter(tr){
   document.body.classList.add('presenter');document.title='Presenter view — Don\'t Train the Enemy';
@@ -963,8 +963,8 @@ function presenter(tr){
   $('pvCvGo').onclick=()=>cover(false);cv.addEventListener('click',()=>cover(false));$('pvCv').onclick=()=>cover(true);
   if(T.lockRef){const lb=$('pvLock');lb.style.display='';let lk=null;
     T.lockRef.on('value',x=>{lk=x.val()||null;const mine=lk===T.me;
-      lb.textContent=mine?'🔒 Locked to this device':lk?'⛔ Locked by another device':'🔓 Unlocked';lb.className=mine?'lk':lk?'lkx':'';});
-    lb.onclick=()=>{if(lk===T.me)T.lockRef.remove();else if(!lk)T.lockRef.set(T.me);else alert('Another device has locked the control. Press U on the projector laptop to unlock.');};}
+      lb.textContent=mine?'🔒 Locked (me)':lk?'⛔ Locked (other)':'🔓 Unlocked';lb.className=mine?'lk':lk?'lkx':'';});
+    lb.onclick=()=>{if(lk===T.me)T.lockRef.remove();else if(!lk){T.lockRef.set(T.me);T.lockRef.onDisconnect().remove();}else alert('Another device has locked the control. Press U on the projector laptop to unlock.');};}
   if(!T.has){$('pvLink').textContent='● Not linked — open this view from the presentation (press P)';$('pvLink').className='pill off';}
   let st={cur:0,step:0,quiz:false},last=0,t0=null,acc=0,run=false,fs=32;
   const ifC=$('ifCur'),ifN=$('ifNext');
@@ -1009,7 +1009,7 @@ function presenter(tr){
     if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(e.key)){e.preventDefault();fwd();}
     else if(['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(e.key)){e.preventDefault();back();}});
   setInterval(()=>{T.hello&&T.hello();
-    const ok=T.alive()&&Date.now()-last<(T.remote?9000:4000);if(T.has){$('pvLink').textContent=ok?'● Linked to the projector'+(T.remote?' · '+T.remote:''):'● Not linked — is the presentation open?';$('pvLink').className='pill '+(ok?'ok':'off');}
+    const ok=T.alive()&&Date.now()-last<(T.remote?9000:4000);if(T.has){$('pvLink').textContent=ok?'● Linked'+(T.remote?' · '+T.remote:''):'● Not linked';$('pvLink').className='pill '+(ok?'ok':'off');}
     const ms=acc+(run?Date.now()-t0:0),m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;$('pvTimer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('pvTimer').classList.toggle('late',m>=20);
     $('pvClock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});},500);
   T.hello&&T.hello();render();
@@ -1030,7 +1030,7 @@ function remoteJoin(){
     msg.textContent='Connecting…';$('rjGo').disabled=true;
     try{await fbInit();const r=fbdb.ref('amsr/'+code);const s=await r.child('created').once('value');
       if(!s.exists()){msg.textContent='Code not found. Check the code on the projector.';$('rjGo').disabled=false;return;}
-      const me=Math.random().toString(36).slice(2,9);const ctl=r.child('ctl');await ctl.set({id:me,ts:firebase.database.ServerValue.TIMESTAMP});ctl.onDisconnect().remove();
+      let me=null;try{me=localStorage.getItem('amsMe');}catch(e){}if(!me){me=Math.random().toString(36).slice(2,9);try{localStorage.setItem('amsMe',me);}catch(e){}}const ctl=r.child('ctl');await ctl.set({id:me,ts:firebase.database.ServerValue.TIMESTAMP});ctl.onDisconnect().remove();
       try{localStorage.setItem('amsRjoin',code);}catch(e){}
       j.remove();
       presenter({has:true,remote:code,me,lockRef:r.child('lock'),send:m=>r.child('cmd').push({...m,from:me}),alive:()=>true,
