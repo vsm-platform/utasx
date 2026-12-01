@@ -337,7 +337,8 @@ body.presenter #viewport,body.presenter #hud,body.presenter #notes,body.presente
 #pvHelp.show{display:flex}
 #pvCover{position:fixed;inset:0;z-index:50;background:#fff}
 #pvCover iframe{width:100%;height:100%;border:0;pointer-events:none}
-#pvCvGo{position:absolute;left:0;top:0;width:46px;height:46px;opacity:0;cursor:default;border:0;background:none}
+#pvCvGo{display:none}
+#pvCover{cursor:pointer}
 #pvLock.lk{background:#15803d!important;border-color:#15803d!important}#pvLock.lkx{background:#b45309!important;border-color:#b45309!important}
 #rcode{position:fixed;right:18px;bottom:70px;z-index:70;display:flex;gap:14px;align-items:center;background:#fff;border:3px solid #c8102e;border-radius:18px;padding:12px 18px 12px 12px;box-shadow:0 12px 30px rgba(0,0,0,.18);font-family:inherit}
 #rcode .rq{width:150px;height:150px}#rcode .rq img,#rcode .rq canvas{width:150px!important;height:150px!important}
@@ -959,7 +960,7 @@ function presenter(tr){
   document.body.appendChild(pv);
   const cv=document.createElement('div');cv.id='pvCover';cv.innerHTML=`<iframe src="${BASE}?preview&still" tabindex="-1"></iframe><button id="pvCvGo" title="Show my notes (S)"></button>`;document.body.appendChild(cv);
   const cover=on=>{cv.style.display=on?'block':'none';};
-  $('pvCvGo').onclick=()=>cover(false);$('pvCv').onclick=()=>cover(true);
+  $('pvCvGo').onclick=()=>cover(false);cv.addEventListener('click',()=>cover(false));$('pvCv').onclick=()=>cover(true);
   if(T.lockRef){const lb=$('pvLock');lb.style.display='';let lk=null;
     T.lockRef.on('value',x=>{lk=x.val()||null;const mine=lk===T.me;
       lb.textContent=mine?'🔒 Locked to this device':lk?'⛔ Locked by another device':'🔓 Unlocked';lb.className=mine?'lk':lk?'lkx':'';});
@@ -994,7 +995,7 @@ function presenter(tr){
   T.sub(d=>{last=Date.now();
     const ch=d.cur!==st.cur||d.step!==st.step||d.quiz!==st.quiz||JSON.stringify(d.q)!==JSON.stringify(st.q);st=d;if(ch)render();});
   const send=m=>{T.send(m);if(!run&&t0===null&&m.ams!=='hello'){run=true;t0=Date.now();}};
-  const fwd=()=>send(st.quiz?{ams:'quiznext'}:{ams:'nav',cmd:'next'}),back=()=>{if(!st.quiz)send({ams:'nav',cmd:'prev'});};
+  const fwd=()=>{cover(false);send(st.quiz?{ams:'quiznext'}:{ams:'nav',cmd:'next'});},back=()=>{cover(false);if(!st.quiz)send({ams:'nav',cmd:'prev'});};
   $('pvN').onclick=fwd;$('pvP').onclick=back;
   $('pvQuiz').onclick=()=>send({ams:'quiz'});$('pvPoll').onclick=()=>{if(confirm('Clear all poll answers and start the poll again?'))T.send({ams:'pollreset'});};$('pvExit').onclick=()=>{if(confirm('Close the challenge on the projector?'))send({ams:'quizexit'});};
   $('fm').onclick=()=>{fs=Math.max(16,fs-2);fitNotes();};$('fp').onclick=()=>{fs=Math.min(44,fs+2);fitNotes();};
