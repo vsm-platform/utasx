@@ -295,6 +295,8 @@ svg .dot.on{opacity:1;transform:none}
 .fe.fg{background:var(--flowT);color:var(--flow)}
 .s-story[data-ph="1"] .habit.cur .fe:last-child,.s-story[data-ph="1"] .habit.cur .fs i{opacity:.12}
 .tagline{font-size:32px}
+.tag2{position:absolute;left:90px;top:285px;white-space:nowrap;font-size:52px;line-height:1.15;letter-spacing:-.01em}
+.tag2 br+br{display:block;content:"";margin-top:18px}
 
 /* ---------- closing slide (v2) ---------- */
 .s-close .kick{top:96px}
@@ -381,8 +383,9 @@ svg .dot.on{opacity:1;transform:none}
 .handoff.show{display:block}
 .nbox{display:flex;flex-direction:column;min-height:0;background:#0f172a;border-radius:12px}
 .ntools{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid #1e293b}
-.notesv{overflow:auto;padding:16px 20px;font-size:var(--nf,24px);line-height:1.45}
-.notesv p{opacity:.42;margin:0 0 .6em;padding:.35em .6em;border-left:5px solid transparent;border-radius:8px}
+.notesv{overflow:auto;padding:16px 20px;flex:1;min-height:0;font-size:var(--nf,24px);line-height:1.45}
+.notesv:after{content:"";display:block;height:55vh}
+.notesv p{opacity:.35;margin:0 0 .6em;padding:.35em .6em;border-left:5px solid transparent;border-radius:8px}
 .notesv p.hl{opacity:1;background:#1e293b;border-left-color:#f97316}
 .notesv b{color:#fdba74}
 .notesv em{color:#94a3b8;font-style:normal;font-size:.8em}
@@ -400,13 +403,16 @@ svg .dot.on{opacity:1;transform:none}
 .join button{width:100%;font:800 20px var(--font);padding:14px;border-radius:12px;border:0;background:#ea580c;color:#fff;cursor:pointer}
 .join .err{color:#f87171;min-height:22px;margin-top:10px;font-weight:600}
 @media (max-width:820px){
-  .ctl{position:static;display:block;min-height:100vh}
-  .ctl header{position:sticky;top:0;z-index:5}
-  .ctl main{grid-template-columns:1fr;padding:10px 10px 96px}
-  .ctl .left{overflow:visible}
-  .nx .frame{width:48%}
-  .notesv{max-height:none}
-  .ctl nav{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));z-index:6}
+  .ctl{position:fixed;inset:0;display:flex;flex-direction:column}
+  .ctl header{flex:none;padding:8px 10px;gap:8px}
+  .ctl main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px 10px}
+  .ctl .left{flex:none;overflow:visible;gap:6px}
+  .ctl .left>.lab,.nx{display:none}
+  .ctl .left .frame{width:74%;margin:0 auto}
+  .nbox{flex:1;min-height:0}
+  .notesv{flex:1;min-height:0;overflow:auto}
+
+  .ctl nav{flex:none;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
   .ctl .meta.hide-s{display:none}
 }
 </style>
@@ -436,8 +442,8 @@ svg .dot.on{opacity:1;transform:none}
   </div>
   <div class="foot">University of Technology and Applied Sciences – Ibra</div>
   <aside class="notes">
-    <p data-k="0"><b>ISMAIL:</b> Good morning everyone. Khalid and I have Domain 3 of emotional intelligence: <b>Motivation</b>. But before we explain anything, we want you to <b>feel</b> it.</p>
-    <p data-k="1">Three rounds. Ten seconds each. Just think, silently. No talking, no phones, no paper. Ready? <em>(tap Next)</em></p>
+    <p data-k="0"><b>ISMAIL:</b> Good morning. Our topic is Motivation, domain 3 of emotional intelligence. But first, we want you to feel it.</p>
+    <p data-k="1">Three rounds. Ten seconds each. Think silently. Ready?</p>
   </aside>
 </section>
 
@@ -452,9 +458,9 @@ svg .dot.on{opacity:1;transform:none}
   </div>
   <div class="reveal" data-s="2"><div class="ans">4</div><div class="feel bored">Too easy → <b>Bored</b></div></div>
   <aside class="notes">
-    <p data-k="0"><b>ISMAIL:</b> Round one. <em>(tap Next: the timer starts by itself)</em></p>
-    <p data-k="1">What is two plus two? … <em>(stay quiet; after 3 seconds)</em> You got it. But keep waiting… ten seconds is long, right?</p>
-    <p data-k="2">Four. You knew it in one second, then you waited nine. How did that feel? <b>Bored.</b> Remember that feeling.</p>
+    <p data-k="0">Round one.</p>
+    <p data-k="1">What is two plus two?</p>
+    <p data-k="2">Four. Easy, and then you waited. That feeling is boredom.</p>
   </aside>
 </section>
 
@@ -470,9 +476,9 @@ svg .dot.on{opacity:1;transform:none}
   </div>
   <div class="reveal" data-s="2"><div class="ans">1,786</div><div class="feel anx">Too hard → <b>Anxious</b></div></div>
   <aside class="notes">
-    <p data-k="0"><b>ISMAIL:</b> Round two. Same ten seconds. <em>(tap Next)</em></p>
-    <p data-k="1">Forty-seven times thirty-eight. In your head. Go! <em>(say nothing more; let the ticking and the red screen work)</em></p>
-    <p data-k="2">One thousand seven hundred and eighty-six. Who got it? … How did that feel? <b>Stressed. Anxious.</b> Your heart went a little faster.</p>
+    <p data-k="0">Round two.</p>
+    <p data-k="1">Forty-seven times thirty-eight. In your head. Go!</p>
+    <p data-k="2">1,786. How did that feel? Stress. That is anxiety.</p>
   </aside>
 </section>
 
@@ -490,9 +496,9 @@ svg .dot.on{opacity:1;transform:none}
   </div>
   <div class="reveal" data-s="2"><div class="feel flow">Just right → <b>Flow</b></div><div class="twist">…and <b>flow</b> is our topic today.</div></div>
   <aside class="notes">
-    <p data-k="0"><b>ISMAIL:</b> Last round. <em>(tap Next)</em></p>
-    <p data-k="1">Make one word from these four letters. Clue: it means to move smoothly, like water. Go.</p>
-    <p data-k="2"><b>FLOW.</b> Most of you got it in a few seconds, and it felt good, didn't it? A small "aha". And yes: flow is our topic today.</p>
+    <p data-k="0">Last round.</p>
+    <p data-k="1">Make one word from these letters. Clue: to move smoothly, like water.</p>
+    <p data-k="2">FLOW. That felt good. And flow is our topic today.</p>
   </aside>
 </section>
 
@@ -509,11 +515,11 @@ svg .dot.on{opacity:1;transform:none}
   </div>
   <div class="src">Flow model: Csikszentmihalyi (1990)</div>
   <aside class="notes">
-    <p data-k="0"><b>ISMAIL:</b> So what just happened? This is the flow model of the psychologist <b>Mihaly Csikszentmihalyi</b>. Up is the challenge. Across is your skill.</p>
-    <p data-k="1">Round one: big skill, tiny challenge. That is <b>boredom</b>.</p>
-    <p data-k="2">Round two: huge challenge, not enough skill. That is <b>anxiety</b>.</p>
-    <p data-k="3">Round three: the challenge matched your skill. That is the <b>flow channel</b>.</p>
-    <p data-k="4">So in thirty seconds, you lived all three states of the mind. Same people, same ten seconds. Only the balance changed.</p>
+    <p data-k="0">This is the flow model by Csikszentmihalyi. Up is challenge. Across is skill.</p>
+    <p data-k="1">Round one: high skill, low challenge. Boredom.</p>
+    <p data-k="2">Round two: high challenge, low skill. Anxiety.</p>
+    <p data-k="3">Round three: challenge matches skill. Flow.</p>
+    <p data-k="4">Same people, same ten seconds. Only the balance changed.</p>
   </aside>
 </section>
 
@@ -531,9 +537,9 @@ svg .dot.on{opacity:1;transform:none}
   </div>
   <div class="gol" data-s="2"><b>Goleman:</b> flow is emotional intelligence at its best. Your emotions work <b>for</b> the task, not against you.</div>
   <aside class="notes">
-    <p data-k="0"><b>ISMAIL:</b> So what is flow? It is being so absorbed in a task that time disappears. Csikszentmihalyi called it the optimal experience.</p>
-    <p data-k="1">You know you are in flow when: your focus is deep, time flies, you forget yourself (no worrying how you look), and the task itself is the reward.</p>
-    <p data-k="2">Goleman says flow is emotional intelligence at its best: your emotions are not fighting you, they work for the task. But how do we get there, and stay there? <b>Khalid.</b></p>
+    <p data-k="0">Flow means being so focused that time disappears.</p>
+    <p data-k="1">Deep focus. Time flies. You forget yourself. The task is the reward.</p>
+    <p data-k="2">Goleman says flow is emotional intelligence at its best. How do we stay there? Khalid.</p>
   </aside>
 </section>
 
@@ -548,15 +554,15 @@ svg .dot.on{opacity:1;transform:none}
     <div class="habit" data-h="2"><div class="n">2</div><div><h3>Learn from past failures</h3><div class="fs"><span class="fe fb">Hurt</span><i>→</i><span class="fe fg">Wiser</span></div></div></div>
     <div class="habit" data-h="3"><div class="n">3</div><div><h3>Don't compare with others</h3><div class="fs"><span class="fe fy">Not enough?</span><i>→</i><span class="fe fg">My own path</span></div></div></div>
     <div class="habit" data-h="4"><div class="n">4</div><div><h3>Think positive</h3><div class="fs"><span class="fe fy">Doubt</span><i>→</i><span class="fe fg">Confident</span></div></div></div>
-    <div class="tagline" data-s="5">Motivation is the <span>engine</span>.<br>Flow is <em>where it takes you</em>.</div>
   </div>
+  <div class="tagline tag2" data-s="5">Motivation is<br>the <span>engine</span>.<br><br>Flow is <em>where</em><br><em>it takes you</em>.</div>
   <aside class="notes">
-    <p data-k="0"><b>KHALID:</b> Thank you Ismail. Meet “You”. Calm, smiling, and look: the river under you is flowing. You are in flow. But life does not stay still. Watch his face.</p>
-    <p data-k="1">A new challenge jumps up in front of you. A new boss, a hard exam. Look: <b>fear</b>, and the river stops. Many people quit here. Habit one: <b>keep going, don't give up.</b> <em>(the wall breaks into steps)</em> The wall becomes steps, and fear becomes <b>determination</b>.</p>
-    <p data-k="2">Then you slip and fall. It <b>hurts</b>, and you crack. Habit two: <b>learn from past failures.</b> <em>(the crack turns gold)</em> See the crack turn gold? That is the lesson. It makes you <b>wiser</b>, and you climb higher.</p>
-    <p data-k="3">Now you look around: others are higher, with crowns. Suddenly you feel <b>small</b>. Habit three: <b>don't compare.</b> <em>(others fade, the light comes on)</em> Put the light on your own path, and you grow back.</p>
-    <p data-k="4">One more step, and a voice inside says: “I can't do this.” <b>Doubt.</b> Habit four: <b>positive thinking.</b> <em>(the storm turns to sun)</em> “I can learn this.” And you reach the top, <b>confident</b>.</p>
-    <p data-k="5">Look at the picture: the wall became stairs, the stairs became growth, and the river is flowing again. Four habits, one engine. Motivation is the engine; flow is where it takes you.</p>
+    <p data-k="0"><b>KHALID:</b> Thank you, Ismail. This is you, in flow.</p>
+    <p data-k="1">A new challenge comes. You feel fear. Habit one: keep going, don't give up. The wall becomes steps.</p>
+    <p data-k="2">You fail. It hurts. Habit two: learn from failure. The lesson makes you wiser.</p>
+    <p data-k="3">You see others above you. You feel small. Habit three: don't compare. Focus on your own path.</p>
+    <p data-k="4">You think: I can't do this. Habit four: think positive. I can learn this. You reach the top.</p>
+    <p data-k="5">Motivation is the engine. Flow is where it takes you.</p>
   </aside>
 </section>
 
@@ -574,9 +580,9 @@ svg .dot.on{opacity:1;transform:none}
     <div class="chips"><span>Clear goals</span><span>Fast feedback</span><span>The right-size challenge</span></div>
   </div>
   <aside class="notes">
-    <p data-k="0"><b>KHALID:</b> So what do you take home? Two simple rules.</p>
-    <p data-k="1">Feeling bored? <b>Raise the challenge</b>: set a harder goal, learn something new. Feeling anxious? <b>Build the skill</b>: practise, ask, break the task into small steps.</p>
-    <p data-k="2">And as future leaders, do this for your team: give clear goals, fast feedback, and a challenge that fits each person. That is how you build a team in flow.</p>
+    <p data-k="0">What can you take home? Two rules.</p>
+    <p data-k="1">Bored? Raise the challenge. Anxious? Build the skill.</p>
+    <p data-k="2">As leaders, give your team clear goals, fast feedback, and the right challenge.</p>
   </aside>
 </section>
 
@@ -599,7 +605,7 @@ svg .dot.on{opacity:1;transform:none}
   <div class="thx"><span>Thank you</span><b>Ismail &amp; Khalid</b></div>
   <div class="refs">Goleman, D. (1995). <i>Emotional intelligence: Why it can matter more than IQ</i>. Bantam Books.<br>Csikszentmihalyi, M. (1990). <i>Flow: The psychology of optimal experience</i>. Harper &amp; Row.</div>
   <aside class="notes">
-    <p data-k="0"><b>KHALID:</b> So, one line to remember… <em>(let the words appear and the needle land on FLOW)</em> Motivation is what keeps you in the flow. <b>ISMAIL:</b> Remember the gauge from our first slide? It had a question mark. Now you know where it points. Thank you.</p>
+    <p data-k="0"><b>KHALID:</b> Motivation is what keeps you in the flow.<br><b>ISMAIL:</b> Thank you.</p>
   </aside>
 </section>
 
@@ -1029,7 +1035,7 @@ function controller(T) {
     let hl = null;
     $('#notes').querySelectorAll('p').forEach(p => { const on = +p.dataset.k === st.step; p.classList.toggle('hl', on); if (on) hl = p; });
     const nv = $('#notes');
-    if (hl && nv.scrollHeight > nv.clientHeight) nv.scrollTo({ top: hl.offsetTop - nv.offsetTop - nv.clientHeight / 3, behavior: 'smooth' });
+    if (hl) nv.scrollTo({ top: nv.scrollTop + hl.getBoundingClientRect().top - nv.getBoundingClientRect().top - 14, behavior: 'smooth' });
     const n = nextOf(st);
     const ho = $('#ho');
     if (n && n.cur !== st.cur && DATA[n.cur].who !== d.who) { ho.textContent = '↪ Next slide: ' + DATA[n.cur].who.toUpperCase() + ' speaks'; ho.classList.add('show'); }
