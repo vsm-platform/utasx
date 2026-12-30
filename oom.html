@@ -929,11 +929,11 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
   <div class="hk-flash"></div>
   <div class="spec">Banknote shown for teaching only</div>
   <aside class="notes">
-    <p data-k="0"><b>ISMAIL:</b> Good evening. Dr Ramesh, imagine it is the first of January 2023. You invest one hundred thousand rials in OOMCO.</p>
+    <p data-k="0"><b>ISMAIL:</b> Good Morning. Dr Ramesh, imagine it is the first of January 2023. You invest one hundred thousand rials in OOMCO.</p>
     <p data-k="1">Three years later, good news: OOMCO's profit rose eighty-two percent. Dr Ramesh, what is your money worth today?</p>
     <p data-k="2">Ninety-six thousand five hundred. You lost money, even with dividends. The same money in Al Maha would be one hundred and forty-eight thousand.</p>
     <p data-k="3">Why did you lose? OOMCO's own accounts say each share is worth one rial forty. On the market, it sells for 815 baisa. So every rial of OOMCO's net worth sells for only 580 baisa.</p>
-    <p data-k="4">420 baisa are missing. For Al Maha, investors pay 1,510. So where did OOMCO's 420 baisa go? Tonight, we find the missing pieces.</p>
+    <p data-k="4">420 baisa are missing. For Al Maha, investors pay 1,510. So where did OOMCO's 420 baisa go? Today, we find the missing pieces.</p>
   </aside>
   <aside class="terms">
     <dt>Investment value</dt><dd>RO 100,000 × (1 − 6.9%) × (1 − 10.1%) × (1 + 15.3%) ≈ RO 96,500, total shareholder return 2023–2025, dividends included.</dd>
@@ -1033,7 +1033,7 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 
 
 <!-- ============ 6 · CASH ISLAND (Saif) ============ -->
-<section class="slide s-w" data-steps="2" data-cam="5330,2330,.85" data-who="Saif" data-title="Leak 1 · borrowing to hold cash">
+<section class="slide s-w" data-steps="2" data-cam="5330,2330,.85" data-who="Saif" data-title="Leak 1 · borrowing to hold cash" data-auto="3">
   <div class="ktop"><span class="n">Piece 1 · Idle cash</span><span class="t">Borrowing money to keep it in a vault</span></div>
   <div class="cap"><div data-only="0">Loan <b>RO 60m</b> in · cash <b>RO 82m</b> held</div><div data-only="1">Earns 3.0%, pays 3.7%: <b>money leaks</b></div><div data-only="2">Of RO 79m new capital, <b>RO 69m</b> became cash</div></div>
   <aside class="notes">
@@ -1046,7 +1046,7 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 </section>
 
 <!-- ============ 7 · RECEIVABLES ISLAND (Saif) ============ -->
-<section class="slide s-w" data-steps="2" data-cam="3880,2330,.85" data-who="Saif" data-title="Leak 2 · slow collections">
+<section class="slide s-w" data-steps="2" data-cam="3880,2330,.85" data-who="Saif" data-title="Leak 2 · slow collections" data-auto="3">
   <div class="ktop"><span class="n">Piece 2 · Collections</span><span class="t">Fuel goes out, cash comes back slowly</span></div>
   <div class="piece" data-s="2"><svg data-piece="2"></svg><div class="pl">Missing piece 2 of 3</div><div class="pt">Slow collections</div></div>
   <div class="cap"><div data-only="0">Days to collect: <b>34.8 → 38.3</b></div><div data-only="1">Profit <b>RO 7.5m</b>, cash from operations <b>RO 0.4m</b></div><div data-only="2">Collect like Shell: <b>RO 8.3m</b> comes back</div></div>
@@ -1060,7 +1060,7 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 </section>
 
 <!-- ============ 8 · SAUDI ISLAND (Saif) ============ -->
-<section class="slide s-w" data-steps="3" data-cam="2440,2360,.82" data-who="Saif" data-title="Leak 3 · Saudi subsidiaries">
+<section class="slide s-w" data-steps="3" data-cam="2440,2360,.82" data-who="Saif" data-title="Leak 3 · Saudi subsidiaries" data-auto="3">
   <div class="ktop"><span class="n">Piece 3 · Saudi Arabia</span><span class="t">Half the assets, under 10% of sales</span></div>
   <div class="piece" data-s="2"><svg data-piece="3"></svg><div class="pl">Missing piece 3 of 3</div><div class="pt">Saudi assets below WACC</div></div>
   <div class="cap"><div data-only="0">Subsidiaries hold <b>half</b> the fixed and leased assets</div><div data-only="1"><b>16 of 49</b> Saudi stations opened in 2025</div><div data-only="2">Share of losses <b>RO 3.7m</b> a year</div><div data-only="3">Tanzania failed the test, so it was <b>sold</b></div></div>
@@ -1103,7 +1103,7 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
   <aside class="qa"><div class="q"><b>Would repaying the loan lower ROE?</b><span>No: pro forma ROE ≈ 8.9% with lower leverage.</span> <i>Saif</i></div><div class="q"><b>Why not a special dividend?</b><span>Both release cash; repaying first cuts interest and risk.</span> <i>Saif</i></div></aside>
 </section>
 <!-- ============ 14 · RECAP (Both) ============ -->
-<section class="slide s-recap s-white" data-steps="3" data-who="Both" data-title="Recap · the 420 baisa">
+<section class="slide s-recap s-white" data-steps="3" data-who="Both" data-title="Recap · the 420 baisa" data-auto="3">
   <div class="kick">Recap</div>
   <h2>Back to the missing 420 baisa</h2>
   <div class="note" data-note="r"></div>
@@ -1513,8 +1513,10 @@ function audience() {
     else if (S.cur < N - 1) { S.cur++; S.step = 0; }
     else return;
     if (!S.t0) S.t0 = Date.now();
-    changed();
+    changed(); autoNext();
   }
+  let AUTO = 0;
+  function autoNext() { clearTimeout(AUTO); const a = +slides[S.cur].dataset.auto; if (a && S.step < DATA[S.cur].steps) { const c = S.cur, st = S.step; AUTO = setTimeout(() => { if (S.cur === c && S.step === st) next(); }, a * 1000); } }
   function prev() {
     if (S.step > 0) S.step--;
     else if (S.cur > 0) { S.cur--; S.step = DATA[S.cur].steps; }
