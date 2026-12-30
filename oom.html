@@ -782,6 +782,7 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 .fin-ty{font-size:120px;font-weight:800;letter-spacing:-.03em;color:#3b1747;line-height:1}
 .fin-nm{margin-top:18px;font-size:42px;font-weight:800;color:#b7791f}
 .fin-q{margin-top:10px;font-size:28px;font-weight:600;color:#64748b}
+.notesv p.one{opacity:1!important;background:none!important;border-left-color:transparent!important;margin:0;color:#f1f5f9}
 
 /* ---------- overlays (audience) ---------- */
 #corner{position:fixed;left:14px;bottom:44px;display:flex;gap:8px;opacity:0;transition:opacity .4s;z-index:20}
@@ -1745,7 +1746,7 @@ function controller(T) {
   $('#am').onclick = () => { nf = Math.max(14, nf - 2); setNf(); };
   $('#ap').onclick = () => { nf = Math.min(48, nf + 2); setNf(); };
   $('#hbtn').onclick = () => $('#help').classList.toggle('open');
-  addEventListener('resize', fitNotes);
+  addEventListener('resize', () => { lastNotes = -1; upd(); });
   const nextOf = s => s.step < DATA[s.cur].steps ? { cur: s.cur, step: s.step + 1 } : s.cur < N - 1 ? { cur: s.cur + 1, step: 0 } : null;
   const post = (f, s) => { try { f.contentWindow.postMessage({ ams: 'set', cur: s.cur, step: s.step }, '*'); } catch (e) {} };
   function pushPrev() {
@@ -1761,12 +1762,12 @@ function controller(T) {
     $('#sno').textContent = `${st.cur + 1} / ${N} · step ${st.step + 1}/${d.steps + 1}`;
     $('#stitle').textContent = d.title;
     if (lastNotes !== st.cur) {
-      $('#notes').innerHTML = d.notes;
+      $('#notes').innerHTML = phone() ? d.notes : '<p class="one">' + [...new DOMParser().parseFromString(d.notes, 'text/html').querySelectorAll('p')].map(p => p.innerHTML.trim()).join(' ') + '</p>';
       $('#helpv').innerHTML = (d.terms ? `<h4>TERMS ON THIS SLIDE</h4><dl>${d.terms}</dl>` : '') + (d.qa ? `<h4>LIKELY QUESTIONS · SHORT ANSWERS</h4>${d.qa}` : '');
       lastNotes = st.cur; fitNotes();
     }
     let hl = null;
-    $('#notes').querySelectorAll('p').forEach(p => { const on = +p.dataset.k === st.step; p.classList.toggle('hl', on); if (on) hl = p; });
+    if (phone()) $('#notes').querySelectorAll('p').forEach(p => { const on = +p.dataset.k === st.step; p.classList.toggle('hl', on); if (on) hl = p; });
     const nv = $('#notes');
     if (hl && phone()) nv.scrollTo({ top: nv.scrollTop + hl.getBoundingClientRect().top - nv.getBoundingClientRect().top - 10, behavior: 'smooth' });
     const n = nextOf(st);
