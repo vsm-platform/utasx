@@ -550,7 +550,7 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 .q3-1 .balloon{transform:scale(1.32)}
 .q3-1 .bt .ti{transform:none;opacity:1}
 .q3-1 .b1 .ti{transition-delay:.5s}.q3-1 .b2 .ti{transition-delay:1.3s}
-.k3-2 .bt .ti{transform:scale(0);opacity:0;transition-delay:0s}
+
 #needle{transform-box:view-box;transition:transform 2.4s cubic-bezier(.3,1.5,.45,1)}
 .ghost{opacity:0;transition:opacity .6s 1.2s}
 .q3-2 .ghost{opacity:1}
@@ -871,6 +871,8 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
   .ctl .meta.hide-s{display:none}
 }
 .ktop .term{font-style:normal;font-size:.62em;font-weight:700;opacity:.75;margin-left:14px;padding:3px 12px;border:2px solid currentColor;border-radius:999px;vertical-align:middle}
+.cap>div{transition:opacity .55s ease,transform .55s ease,left .6s ease,bottom .6s ease,font-size .6s ease,padding .6s ease,background .6s}
+.cap>div.old{left:40px;transform:none!important;font-size:22px;padding:8px 18px;background:rgba(15,23,42,.66);bottom:calc(92px + var(--o,0)*52px)}
 </style>
 </head>
 <body>
@@ -1025,7 +1027,7 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 <!-- ============ 2 · TURNOVER (Ismail) ============ -->
 <section class="slide s-w" data-steps="2" data-cam="2590,650,.75" data-who="Ismail" data-title="Test 1 · asset turnover" data-auto="2:3">
   <div class="ktop"><span class="n">Test 1 · Sales</span><span class="t">Sales from each RO 1 of assets <i class="term">asset turnover</i></span></div>
-  <div class="cap"><div data-only="0">2023: OOMCO was <b>best of the three</b></div><div data-only="1">Assets <b>+32%</b> · sales only <b>+4%</b></div><div data-only="2">From <b>first to last</b> of three</div></div>
+  <div class="cap"><div data-s="0">2023: OOMCO was <b>best of the three</b></div><div data-s="1">Assets <b>+32%</b> · sales only <b>+4%</b></div><div data-s="2">From <b>first to last</b> of three</div></div>
   <aside class="notes">
     <p data-k="0">Test one: sales. This gauge shows how much sales each rial of assets makes. We call this asset turnover. In 2023, OOMCO made 3.55 rials. That was the best in the market.</p>
     <p data-k="1">Then the assets grew fast: cash up 55 million, rented sites up 20 million. Assets grew 32 percent, but sales grew only 4 percent. So the needle drops to 2.84.</p>
@@ -1039,7 +1041,7 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 <!-- ============ 4 · PROFIT ISLAND (Ismail) ============ -->
 <section class="slide s-w" data-steps="2" data-cam="3930,770,.86" data-who="Saif" data-title="Test 2 · ROA and DuPont" data-auto="2:3">
   <div class="ktop"><span class="n">Test 2 · Profit</span><span class="t">Profit from each RO 100 of assets <i class="term">ROA</i></span></div>
-  <div class="cap"><div data-only="0">2025: OOMCO earns the <b>least of three</b></div><div data-only="1">Without idle cash: OOMCO <b>first</b> at 5.5%</div><div data-only="2">Shareholders' return rose through <b>margin and debt</b>, not assets</div></div>
+  <div class="cap"><div data-s="0">2025: OOMCO earns the <b>least of three</b></div><div data-s="1">Without idle cash: OOMCO <b>first</b> at 5.5%</div><div data-s="2">Shareholders' return rose through <b>margin and debt</b>, not assets</div></div>
   <aside class="notes">
     <p data-k="0"><b>SAIF:</b> Thank you, Ismail. Test two: profit. For every 100 rials of assets, OOMCO earns 2.5 rials profit. This is return on assets, or ROA. OOMCO is the lowest. Shell earns 3.3 and Al Maha 3.8.</p>
     <p data-k="1">But take out the idle cash and look only at the stations and business. Now OOMCO earns 5.5. That is first place. So the business itself works well.</p>
@@ -1052,7 +1054,7 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 <section class="slide s-w" data-steps="3" data-cam="5150,700,.8" data-who="Saif" data-title="Test 3 · ROIC tank vs WACC ring" data-auto="3:4">
   <div class="ktop"><span class="n">Test 3 · Value</span><span class="t">Return vs the cost of money <i class="term">ROIC vs WACC</i></span></div>
   <div class="piece" data-s="3"><svg data-piece="1"></svg><div class="pl">Missing piece 1 of 3</div><div class="pt">Idle cash</div></div>
-  <div class="cap"><div data-only="0">The red ring is the <b>cost of money: 7%</b></div><div data-only="1">The business alone: <b>9.6%</b>, above the ring</div><div data-only="2">Add the <b>idle cash</b>…</div><div data-only="3"><b>RO 4m</b> of value lost every year</div></div>
+  <div class="cap"><div data-s="0">The red ring is the <b>cost of money: 7%</b></div><div data-s="1">The business alone: <b>9.6%</b>, above the ring</div><div data-s="2">Add the <b>idle cash</b>…</div><div data-s="3"><b>RO 4m</b> of value lost every year</div></div>
   <aside class="notes">
     <p data-k="0">Test three: value. The red ring is the cost of the money: 7 percent. In finance, this is WACC. To create value, the return must rise above the ring.</p>
     <p data-k="1">The business alone returns 9.6 percent. This is return on invested capital, or ROIC. Above the ring, it creates 3.2 million rials of value. We call this economic value added, EVA.</p>
@@ -1067,7 +1069,7 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 <!-- ============ 6 · CASH ISLAND (Saif) ============ -->
 <section class="slide s-w" data-steps="2" data-cam="5330,2330,.85" data-who="Saif" data-title="Leak 1 · borrowing to hold cash" data-auto="3">
   <div class="ktop"><span class="n">Piece 1 · Idle cash</span><span class="t">Borrowing money to keep it in a vault</span></div>
-  <div class="cap"><div data-only="0">Loan <b>RO 60m</b> in · cash <b>RO 82m</b> held</div><div data-only="1">Earns 3.0%, pays 3.7%: <b>money leaks</b></div><div data-only="2">Of RO 79m new money, <b>RO 69m</b> became cash</div></div>
+  <div class="cap"><div data-s="0">Loan <b>RO 60m</b> in · cash <b>RO 82m</b> held</div><div data-s="1">Earns 3.0%, pays 3.7%: <b>money leaks</b></div><div data-s="2">Of RO 79m new money, <b>RO 69m</b> became cash</div></div>
   <aside class="notes">
     <p data-k="0">In 2024, OOMCO borrowed 60 million rials. But in 2025 it still had 82 million in cash. That is a quarter of all its assets.</p>
     <p data-k="1">The cash earns about 3 percent. The loan costs about 3.7 percent. So OOMCO pays to keep money doing nothing.</p>
@@ -1078,10 +1080,10 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 </section>
 
 <!-- ============ 7 · RECEIVABLES ISLAND (Saif) ============ -->
-<section class="slide s-w" data-steps="2" data-cam="3880,2330,.85" data-who="Ismail" data-title="Leak 2 · slow collections" data-auto="3">
+<section class="slide s-w" data-steps="2" data-cam="3880,2330,.85" data-who="Ismail" data-title="Leak 2 · slow collections" data-auto="1:3">
   <div class="ktop"><span class="n">Piece 2 · Collections</span><span class="t">Fuel goes out, cash comes back slowly</span></div>
   <div class="piece" data-s="2"><svg data-piece="2"></svg><div class="pl">Missing piece 2 of 3</div><div class="pt">Slow collections</div></div>
-  <div class="cap"><div data-only="0">Days to collect: <b>34.8 → 38.3</b></div><div data-only="1">Profit <b>RO 7.5m</b>, but cash in only <b>RO 0.4m</b></div><div data-only="2">Collect like Shell: <b>RO 8.3m</b> comes back</div></div>
+  <div class="cap"><div data-s="0">Days to collect: <b>34.8 → 38.3</b></div><div data-s="1">Profit <b>RO 7.5m</b>, but cash in only <b>RO 0.4m</b></div><div data-s="2">Collect like Shell: <b>RO 8.3m</b> comes back</div></div>
   <aside class="notes">
     <p data-k="0"><b>ISMAIL:</b> Thank you, Saif. Let's follow the fuel trucks. This is the second missing piece. OOMCO delivers fuel, but customers pay later. In 2025, they paid after 38 days, not 35.</p>
     <p data-k="1">So OOMCO made 7.5 million profit, but only 0.4 million came in as cash. Money owed by customers, the receivables, jumped from 58 to 73 million.</p>
@@ -1095,7 +1097,7 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 <section class="slide s-w" data-steps="3" data-cam="2440,2360,.82" data-who="Ismail" data-title="Leak 3 · Saudi subsidiaries" data-auto="3">
   <div class="ktop"><span class="n">Piece 3 · Saudi Arabia</span><span class="t">Half the assets, under 10% of sales</span></div>
   <div class="piece" data-s="2"><svg data-piece="3"></svg><div class="pl">Missing piece 3 of 3</div><div class="pt">Saudi assets below WACC</div></div>
-  <div class="cap"><div data-only="0">Saudi holds <b>half</b> the stations and sites</div><div data-only="1"><b>16 of 49</b> Saudi stations opened in 2025</div><div data-only="2">Losses: <b>RO 3.7m</b> a year</div><div data-only="3">Tanzania failed the test, so it was <b>sold</b></div></div>
+  <div class="cap"><div data-s="0">Saudi holds <b>half</b> the stations and sites</div><div data-s="1"><b>16 of 49</b> Saudi stations opened in 2025</div><div data-s="2">Losses: <b>RO 3.7m</b> a year</div><div data-s="3">Tanzania failed the test, so it was <b>sold</b></div></div>
   <aside class="notes">
     <p data-k="0">The third piece is in Saudi Arabia. The Saudi business holds half of OOMCO's stations and sites, but brings less than 10 percent of sales.</p>
     <p data-k="1">To be fair, it is young. 16 of its 49 stations opened only in 2025.</p>
@@ -1107,9 +1109,9 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 </section>
 
 <!-- ============ 9 · MEGA vs DEALER (Saif) ============ -->
-<section class="slide s-w" data-steps="3" data-cam="1020,2330,.85" data-who="Ismail" data-title="MEGA station vs dealer site" data-auto="3">
+<section class="slide s-w" data-steps="3" data-cam="1020,2330,.85" data-who="Ismail" data-title="MEGA station vs dealer site">
   <div class="ktop"><span class="n">Investment test</span><span class="t">Big station, or dealer site?</span></div>
-  <div class="cap"><div data-only="0">Above the water, value is <b>added</b>. Below it, value is <b>lost</b></div><div data-only="1">MEGA station: <b>loses RO 0.84m</b> of value, it sinks</div><div data-only="2">Dealer site: <b>adds RO 0.78m</b> of value</div><div data-only="3">Build only if it earns <b>more than 7%</b></div></div>
+  <div class="cap"><div data-s="0">Above the water, value is <b>added</b>. Below it, value is <b>lost</b></div><div data-s="1">MEGA station: <b>loses RO 0.84m</b> of value, it sinks</div><div data-s="2">Dealer site: <b>adds RO 0.78m</b> of value</div><div data-s="3">Build only if it earns <b>more than 7%</b></div></div>
   <aside class="notes">
     <p data-k="0">So how should OOMCO grow? Look at the water line. It is zero net present value, or NPV. Above it, a project makes money. Below it, a project loses money.</p>
     <p data-k="1">A MEGA station: big, expensive, and built by OOMCO. Its NPV is minus 0.84 million rials. It sinks.</p>
@@ -1864,5 +1866,5 @@ else if (MODE === 'presenter') {
 }
 else if (MODE === 'remote') joinScreen();
 </script>
-</body>
+<script>setInterval(()=>{const sl=document.querySelector('section.slide.active');if(!sl)return;const st=+sl.dataset.step||0;sl.querySelectorAll('.cap>div[data-s]').forEach(d=>{const k=+d.dataset.s;d.classList.toggle('old',k<st);d.style.setProperty('--o',st-k-1);});},120);</script></body>
 </html>
