@@ -145,7 +145,7 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
 .tt{position:absolute;inset-inline-start:110px;top:850px;width:1700px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 30px;background:#fff;border-radius:16px;padding:20px 26px;box-shadow:0 10px 40px #18224f22}
 .tt>b{grid-column:1/-1;font-size:28px}.tt div span{display:block;font-size:26px;font-weight:700}.tt div em{font-style:normal;font-size:25px;color:var(--accent);font-weight:700}.tt div.n em{color:#8a92ad}
 .cp td:nth-child(1){width:22%;font-weight:700}.cp td:nth-child(2){width:24%}.cp td:nth-child(3){width:34%}.vd{display:inline-block;border-radius:20px;padding:6px 16px;font-size:24px;font-weight:800;color:#fff}.vd.hi{background:var(--accent)}.vd.eq{background:#8a92ad}.vd.ok{background:#2f8f66}
-</style></head>
+.bigrow{display:flex;align-items:baseline;gap:28px}.bigrow .pc{font-size:70px;font-weight:800;opacity:.9}</style></head>
 <body class="dark"><script>window.NOGL=/[?&](presenter|remote)/.test(location.search)</script>
 <div id="stage"><canvas id="gl"></canvas>
 <section class="s" data-p="o1" data-dark data-f="ocean" data-name="Opening: Thank you" data-nopg>
@@ -289,9 +289,9 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
 <section class="s" data-p="doctors" data-dark data-steps="2" data-f="docs0,docs1,docs2" data-name="112 doctors">
  <h2 style="top:70px">Three in four doctors already use AI with patients</h2>
  <p class="sm abs" style="inset-inline-start:150px;top:180px">Each figure is one real doctor who answered (n = 112)</p>
- <div class="side" data-only="0"><div class="big" data-n="112" data-at="0">112</div><b>doctors answered the survey</b><p>18 November to 9 December 2026, from every hospital, health center and the Directorate.</p></div>
- <div class="side" data-only="1"><div class="big" style="color:var(--main)" data-n="86" data-at="1">86</div><b>used AI for at least one clinical task in the past month</b><p>76.8% of the doctors: diagnosis, treatment, clinical questions, patient education.</p></div>
- <div class="side" data-only="2"><div class="big" style="color:var(--second)" data-n="19" data-at="2">19</div><b>had any formal AI training</b><p>Only 5 were trained by the MOH or their workplace. 68 of the 86 clinical users (79.1%) had none.</p></div>
+ <div class="side" data-only="0"><div class="bigrow"><div class="big" data-n="112" data-at="0">112</div><span class="pc">27.7%</span></div><b>doctors answered the survey (27.7% of 405)</b><p>18 November to 9 December 2026, from every hospital, health center and the Directorate.</p></div>
+ <div class="side" data-only="1"><div class="bigrow"><div class="big" style="color:var(--main)" data-n="86" data-at="1">86</div><span class="pc" style="color:var(--main)">76.8%</span></div><b>used AI for at least one clinical task in the past month</b><p>Diagnosis, treatment decisions, clinical questions and patient education.</p></div>
+ <div class="side" data-only="2"><div class="bigrow"><div class="big" style="color:var(--second)" data-n="19" data-at="2">19</div><span class="pc" style="color:var(--second)">17.0%</span></div><b>had any formal AI training</b><p>Only 5 were trained by the MOH or their workplace. 68 of the 86 clinical users (79.1%) had none.</p></div>
  <aside data-t="notes.doctors"></aside></section>
 
 <section class="s" data-steps="1" data-name="Clinical tasks and tools" data-p="tasks">
@@ -327,8 +327,8 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
 <section class="s" data-p="worry" data-dark data-steps="1" data-f="docs3,docs4" data-name="Worried but using it">
  <h2 style="top:70px">Worried, but using it anyway</h2>
  <p class="sm abs" style="inset-inline-start:150px;top:180px">Each figure is one real doctor who answered (n = 112)</p>
- <div class="side" data-only="0"><div class="big" style="color:var(--hot)" data-n="73" data-at="0">73</div><b>worry that AI gives incorrect information</b><p>65.2% of the doctors. 56.3% also worry that responsibility in a dispute would be unclear.</p></div>
- <div class="side" data-only="1"><div class="big" style="color:var(--hot)" data-n="45" data-at="1">45</div><b>of them used it with patients last month, with no AI training</b><p>Concern did not hold doctors back, and training had not reached them.</p></div>
+ <div class="side" data-only="0"><div class="bigrow"><div class="big" style="color:var(--hot)" data-n="73" data-at="0">73</div><span class="pc" style="color:var(--hot)">65.2%</span></div><b>worry that AI gives incorrect information</b><p>65.2% of the doctors. 56.3% also worry that responsibility in a dispute would be unclear.</p></div>
+ <div class="side" data-only="1"><div class="bigrow"><div class="big" style="color:var(--hot)" data-n="45" data-at="1">45</div><span class="pc" style="color:var(--hot)">61.6%</span></div><b>of these 73 used it with patients last month, with no AI training</b><p>Concern did not hold doctors back, and training had not reached them.</p></div>
  <aside data-t="notes.worry"></aside></section>
 
 <section class="s" data-name="Comparison with earlier studies" data-p="compare">
@@ -451,7 +451,7 @@ OBJECTS.steth={parts:[[2,'M46.5 22.0a5.5 5.5 0 1 0 11.0 0a5.5 5.5 0 1 0 -11.0 0Z
 // ---- the doctors, in reading order: clinical users first, trained ones at the front of each group ----
 // 86 clinical users: 18 trained + 68 not trained; 26 with no clinical use: 1 trained + 25 not trained (from the data, n = 112)
 // one digit per real respondent, sorted: 4 = clinical use, 2 = trained, 1 = worried AI gives incorrect information (RK1 agree)
-const DOC='7777777777776666665555555555555555555555555555555555555555555554444444444444444444444431111111111111110000000000'.split('').map(v=>({c:v>>2&1,t:v>>1&1,w:v&1}));
+const DOC='5555555555555555555555555555555555555555555554444444444444444444444477777777777766666631111111111111110000000000'.split('').map(v=>({c:v>>2&1,t:v>>1&1,w:v&1}));
 const GRID={cols:14,x0:150,y0:300,dx:70,dy:82,size:66};
 const docXY=d=>[GRID.x0+(d%GRID.cols)*GRID.dx,GRID.y0+Math.floor(d/GRID.cols)*GRID.dy];
 const tint=(f,c,a)=>()=>{const v=f();v[3]=RGB[c];v[4]=a*(.9+.1*Math.random());return v};
