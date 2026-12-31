@@ -782,7 +782,9 @@ keyframes flash{0%{opacity:.85}100%{opacity:0}}
 .fin-ty{font-size:120px;font-weight:800;letter-spacing:-.03em;color:#3b1747;line-height:1}
 .fin-nm{margin-top:18px;font-size:42px;font-weight:800;color:#b7791f}
 .fin-q{margin-top:10px;font-size:28px;font-weight:600;color:#64748b}
-.notesv p.one{opacity:1!important;background:none!important;border-left-color:transparent!important;margin:0 0 .55em;color:#f1f5f9}
+.notesv p.one{opacity:.45;background:none;border-left:5px solid transparent;margin:0 0 .4em;color:#f1f5f9;transition:opacity .25s,background .25s}
+.notesv p.one.hl{opacity:1;background:#1e293b;border-left-color:#f97316}
+.notesv p.one.hl .ck{background:#f97316}
 .notesv p.one .ck{display:inline-block;min-width:1.5em;margin-right:.45em;padding:0 .3em;border-radius:.4em;background:rgba(234,88,12,.85);color:#fff;font-size:.7em;font-weight:800;text-align:center;vertical-align:.12em}
 
 /* ---------- overlays (audience) ---------- */
@@ -1766,12 +1768,12 @@ function controller(T) {
     $('#sno').textContent = `${st.cur + 1} / ${N} · step ${st.step + 1}/${d.steps + 1}`;
     $('#stitle').textContent = d.title;
     if (lastNotes !== st.cur) {
-      $('#notes').innerHTML = phone() ? d.notes : [...new DOMParser().parseFromString(d.notes, 'text/html').querySelectorAll('p')].map((p, i) => '<p class="one"><span class="ck">' + (i ? i : '▶') + '</span>' + p.innerHTML.trim() + '</p>').join('');
+      $('#notes').innerHTML = phone() ? d.notes : [...new DOMParser().parseFromString(d.notes, 'text/html').querySelectorAll('p')].map((p, i) => '<p class="one" data-k="' + (p.dataset.k ?? i) + '"><span class="ck">' + (i ? i : '▶') + '</span>' + p.innerHTML.trim() + '</p>').join('');
       $('#helpv').innerHTML = (d.terms ? `<h4>TERMS ON THIS SLIDE</h4><dl>${d.terms}</dl>` : '') + (d.qa ? `<h4>LIKELY QUESTIONS · SHORT ANSWERS</h4>${d.qa}` : '');
       lastNotes = st.cur; fitNotes();
     }
     let hl = null;
-    if (phone()) $('#notes').querySelectorAll('p').forEach(p => { const on = +p.dataset.k === st.step; p.classList.toggle('hl', on); if (on) hl = p; });
+    $('#notes').querySelectorAll('p').forEach(p => { const on = +p.dataset.k === st.step; p.classList.toggle('hl', on); if (on) hl = p; });
     const nv = $('#notes');
     if (hl && phone()) nv.scrollTo({ top: nv.scrollTop + hl.getBoundingClientRect().top - nv.getBoundingClientRect().top - 10, behavior: 'smooth' });
     const n = nextOf(st);
