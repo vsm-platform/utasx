@@ -145,7 +145,8 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
 .tt{position:absolute;inset-inline-start:110px;top:850px;width:1700px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 30px;background:#fff;border-radius:16px;padding:20px 26px;box-shadow:0 10px 40px #18224f22}
 .tt>b{grid-column:1/-1;font-size:28px}.tt div span{display:block;font-size:26px;font-weight:700}.tt div em{font-style:normal;font-size:25px;color:var(--accent);font-weight:700}.tt div.n em{color:#8a92ad}
 .cp td:nth-child(1){width:22%;font-weight:700}.cp td:nth-child(2){width:24%}.cp td:nth-child(3){width:34%}.vd{display:inline-block;border-radius:20px;padding:6px 16px;font-size:24px;font-weight:800;color:#fff}.vd.hi{background:var(--accent)}.vd.eq{background:#8a92ad}.vd.ok{background:#2f8f66}
-.bigrow{display:flex;align-items:baseline;gap:28px}.bigrow .pc{font-size:70px;font-weight:800;opacity:.9}</style></head>
+.bigrow{display:flex;align-items:baseline;gap:28px}.bigrow .pc{font-size:70px;font-weight:800;opacity:.9}.lgx{position:absolute;inset-inline-start:150px;top:985px;display:flex;gap:30px;font-size:25px;font-weight:600}.lgx span{display:flex;align-items:center;gap:10px}
+.lgx i{width:22px;height:22px;border-radius:50%;display:inline-block}.c-or{background:var(--main)}.c-ord{background:#f7941dbb}.c-bl{background:var(--second)}.c-wh{background:var(--ink)}.c-gr{background:#ffffff2e}.c-hot{background:var(--hot)}</style></head>
 <body class="dark"><script>window.NOGL=/[?&](presenter|remote)/.test(location.search)</script>
 <div id="stage"><canvas id="gl"></canvas>
 <section class="s" data-p="o1" data-dark data-f="ocean" data-name="Opening: Thank you" data-nopg>
@@ -292,6 +293,7 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
  <div class="side" data-only="0"><div class="bigrow"><div class="big" data-n="112" data-at="0">112</div><span class="pc">27.7%</span></div><b>doctors answered the survey (27.7% of 405)</b><p>18 November to 9 December 2026, from every hospital, health center and the Directorate.</p></div>
  <div class="side" data-only="1"><div class="bigrow"><div class="big" style="color:var(--main)" data-n="86" data-at="1">86</div><span class="pc" style="color:var(--main)">76.8%</span></div><b>used AI for at least one clinical task in the past month</b><p>Diagnosis, treatment decisions, clinical questions and patient education.</p></div>
  <div class="side" data-only="2"><div class="bigrow"><div class="big" style="color:var(--second)" data-n="19" data-at="2">19</div><span class="pc" style="color:var(--second)">17.0%</span></div><b>had any formal AI training</b><p>Only 5 were trained by the MOH or their workplace. 68 of the 86 clinical users (79.1%) had none.</p></div>
+ <div class="lgx" data-only="0"><span><i class="c-wh"></i>All 112 doctors who answered</span></div><div class="lgx" data-only="1"><span><i class="c-or"></i>Used AI clinically (86)</span><span><i class="c-gr"></i>No clinical use (26)</span></div><div class="lgx" data-only="2"><span><i class="c-bl"></i>Trained, used AI clinically (18)</span><span><i class="c-wh"></i>Trained, no clinical use (1)</span><span><i class="c-ord"></i>Not trained, used AI clinically (68)</span><span><i class="c-gr"></i>Neither (25)</span></div>
  <aside data-t="notes.doctors"></aside></section>
 
 <section class="s" data-steps="1" data-name="Clinical tasks and tools" data-p="tasks">
@@ -329,6 +331,7 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
  <p class="sm abs" style="inset-inline-start:150px;top:180px">Each figure is one real doctor who answered (n = 112)</p>
  <div class="side" data-only="0"><div class="bigrow"><div class="big" style="color:var(--hot)" data-n="73" data-at="0">73</div><span class="pc" style="color:var(--hot)">65.2%</span></div><b>worry that AI gives incorrect information</b><p>65.2% of the doctors. 56.3% also worry that responsibility in a dispute would be unclear.</p></div>
  <div class="side" data-only="1"><div class="bigrow"><div class="big" style="color:var(--hot)" data-n="45" data-at="1">45</div><span class="pc" style="color:var(--hot)">61.6%</span></div><b>of these 73 used it with patients last month, with no AI training</b><p>Concern did not hold doctors back, and training had not reached them.</p></div>
+ <div class="lgx" data-only="0"><span><i class="c-hot"></i>Worried about incorrect information (73)</span><span><i class="c-gr"></i>Not worried (39)</span></div><div class="lgx" data-only="1"><span><i class="c-hot"></i>Worried, used AI clinically, no training (45)</span><span><i class="c-ord"></i>Other worried doctors (28)</span><span><i class="c-gr"></i>Not worried (39)</span></div>
  <aside data-t="notes.worry"></aside></section>
 
 <section class="s" data-name="Comparison with earlier studies" data-p="compare">
@@ -464,9 +467,9 @@ const MYFORMS={
  // 112 doctors, one small figure each
  docs0:()=>docs(d=>[1,.9]),
  docs1:()=>docs(d=>DOC[d].c?[0,.95]:[1,.22]),
- docs2:()=>docs(d=>DOC[d].t?[2,1]:DOC[d].c?[0,.38]:[1,.18]),
+ docs2:()=>docs(d=>DOC[d].t&&DOC[d].c?[2,1]:DOC[d].t?[1,1]:DOC[d].c?[0,.72]:[1,.2]),
  docs3:()=>docs(d=>DOC[d].w?[4,1]:[1,.2]),
- docs4:()=>docs(d=>DOC[d].w&&DOC[d].c&&!DOC[d].t?[4,1]:DOC[d].w?[4,.3]:[1,.15])
+ docs4:()=>docs(d=>DOC[d].w&&DOC[d].c&&!DOC[d].t?[4,1]:DOC[d].w?[0,.7]:[1,.18])
 };
 function docs(col){const f=DOC.map((_,d)=>{const[x,y]=docXY(d),[c,a]=col(d);return tint(flatShape('person',x,y,GRID.size),c,a)});return mk(.8,0,i=>f[i%DOC.length]())}
 EXTRA.trust=()=>[['person',350],['document',780],['target',1210],['shield',1640]].map(([n,x],q)=>`<g class="jn" style="--d:${(.3+q*.25).toFixed(2)}s">${icon(n,110,x,740)}</g>`).join('');
@@ -533,15 +536,27 @@ const ECG=[[1190,760],[1320,760],[1342,742],[1364,760],[1400,760],[1418,784],[14
 const ecgPt=()=>{let len=0;const seg=[];for(let k=1;k<ECG.length;k++){const l=Math.hypot(ECG[k][0]-ECG[k-1][0],ECG[k][1]-ECG[k-1][1]);seg.push(l);len+=l}
  let r=R01()*len,k=0;while(r>seg[k]){r-=seg[k];k++}const t=r/seg[k],a=ECG[k],b=ECG[k+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
 let AISIGN=null;
+OBJECTS.chip={parts:[[0,'M48 40H152Q160 40 160 48V152Q160 160 152 160H48Q40 160 40 152V48Q40 40 48 40ZM56 54Q54 54 54 56V144Q54 146 56 146H144Q146 146 146 144V56Q146 54 144 54Z'],
+ [2,'M62 20h9v20h-9ZM86 20h9v20h-9ZM110 20h9v20h-9ZM134 20h9v20h-9ZM62 160h9v20h-9ZM86 160h9v20h-9ZM110 160h9v20h-9ZM134 160h9v20h-9ZM20 62h20v9h-20ZM20 86h20v9h-20ZM20 110h20v9h-20ZM20 134h20v9h-20ZM160 62h20v9h-20ZM160 86h20v9h-20ZM160 110h20v9h-20ZM160 134h20v9h-20Z']]};
+OBJECTS.bubble={parts:[[0,'M44 26H156Q182 26 182 52V118Q182 144 156 144H92L52 178L60 144H44Q18 144 18 118V52Q18 26 44 26Z']]};
+const CVTXT={};const cvTxt=(t,sz,x,y)=>{const k=t+sz+'_'+y;if(!CVTXT[k])CVTXT[k]=textForm([{t,s:sz,y}],[0]);const f=CVTXT[k],n=f.p.length/3;return()=>{const j=Math.floor(R01()*n);return[f.p[j*3]+x-960+(R01()-.5)*4,f.p[j*3+1]+(R01()-.5)*4]}};
+const cvTint=(fn,c,a)=>()=>{const v=fn();v[3]=RGB[c];v[4]=a;return v};
+const bgStar=()=>[R01()*1920,R01()*1080,0,RGB[2],.1];
 Object.assign(MYFORMS,{
- aiSign:()=>{if(AISIGN)return AISIGN;const f=textForm([{t:'AI',s:500,y:470}],[0]),n=f.c.length/4;
-  for(let i=0;i<n;i++){const q=i%100;
-   if(q<26){const[x,y]=ecgPt(),o=(R01()-.5)*10,core=Math.abs(o)<2.2;f.p[i*3]=x;f.p[i*3+1]=y+o;f.p[i*3+2]=0;f.c.set(RGB[core?1:2],i*4);f.c[i*4+3]=core?250:200}
-   else if(q<31){f.p[i*3]=R01()*1920;f.p[i*3+1]=R01()*1080;f.c.set(RGB[2],i*4);f.c[i*4+3]=28}
-   else{f.p[i*3]+=560+(R01()-.5)*5;f.p[i*3+1]+=(R01()-.5)*7;f.p[i*3+2]=(R01()-.5)*30;if(R01()<.22)f.c.set(RGB[4],i*4)}}
-  return AISIGN=f},
- aiCloud:()=>{const a=MYFORMS.aiSign(),n=a.c.length/4;return mk(1.4,0,i=>{const u=R01()*2-1,th=R01()*6.283,rr=Math.cbrt(R01())*430,sx=Math.sqrt(1-u*u);
-  return[1520+rr*sx*Math.cos(th)*.82,540+rr*u*.95,rr*sx*Math.sin(th),[a.c[i*4],a.c[i*4+1],a.c[i*4+2]],(a.c[i*4+3]/255)*.75]})}
+ aiSign:()=>{if(AISIGN)return AISIGN;const T=cvTxt('Ai',520,1520,450);return AISIGN=mk(1.4,0,i=>{const q=i%100;
+   if(q<26){const[x,y]=ecgPt(),o=(R01()-.5)*10,core=Math.abs(o)<2.2;return[x,y+o,0,RGB[core?1:2],core?.98:.8]}
+   if(q<30)return bgStar();const[x,y]=T();return[x,y,(R01()-.5)*30,RGB[R01()<.22?4:0],.95]})},
+ aiChip:()=>{const F=flatShape('chip',1520,520,620),T=cvTxt('Ai',190,1520,500);return mk(1.4,0,i=>{const q=i%100;if(q<4)return bgStar();
+   if(q<40){const[x,y]=T();return[x,y,0,RGB[1],.98]}const v=F();v[4]=.9;return v})},
+ aiChat:()=>{const F=cvTint(flatShape('bubble',1520,500,640),0,.42),T=cvTxt('Ai',230,1520,455),D=[[1440,600],[1520,600],[1600,600]];return mk(1.4,0,i=>{const q=i%100;if(q<4)return bgStar();
+   if(q<34){const[x,y]=T();return[x,y,0,RGB[1],1]}if(q<42){const d=D[i%3],a=R01()*6.283,r=Math.sqrt(R01())*20;return[d[0]+Math.cos(a)*r,d[1]+Math.sin(a)*r,0,RGB[2],1]}return F()})},
+ aiDoc:()=>{const P=cvTint(flatShape('person',1420,610,560),2,.85),F=cvTint(flatShape('bubble',1700,300,300),0,.55),T=cvTxt('Ai',110,1700,282);return mk(1.4,0,i=>{const q=i%100;if(q<4)return bgStar();
+   if(q<58)return P();if(q<70){const[x,y]=T();return[x,y,0,RGB[1],1]}return F()})},
+ aiHeart:()=>{const H=cvTint(flatShape('heart',1520,520,640),4,.5),T=cvTxt('Ai',190,1520,445);return mk(1.4,0,i=>{const q=i%100;if(q<4)return bgStar();
+   if(q<24){const[x0,y0]=ecgPt(),x=x0+40,y=y0-100,o=(R01()-.5)*9,core=Math.abs(o)<2;return[x,y+o,0,RGB[core?1:2],core?1:.85]}
+   if(q<46){const[x,y]=T();return[x,y,0,RGB[1],1]}return H()})},
+ aiCloud:()=>mk(1.4,0,i=>{const u=R01()*2-1,th=R01()*6.283,rr=Math.cbrt(R01())*430,sx=Math.sqrt(1-u*u),r=R01();
+  return[1520+rr*sx*Math.cos(th)*.82,540+rr*u*.95,rr*sx*Math.sin(th),RGB[r<.5?0:r<.8?2:1],.55]})
 });
 </script><script>{
 // ============ ENGINE: do not edit for a new topic. Configure topic.js; add slides in deck.html. ============
@@ -823,6 +838,6 @@ if(MODE=='presenter'){
 }
 })();
 </script>
-<script>(()=>{let on=0,ph=0,tm=null;setInterval(()=>{const c=document.querySelector('.s[data-p="cover"]'),act=c&&c.classList.contains("on");if(act&&!on){on=1;ph=0;tm=Date.now()}if(!act){on=0;return}const D=window.__deck;if(!D||!D.morph)return;const e=Date.now()-tm;const want=e<4200?"aiSign":((Math.floor((e-4200)/3300)%2)?"aiSign":"aiCloud");if(want!=ph){ph=want;try{D.morph(want)}catch(x){}}},200)})()</script>
+<script>(()=>{const SEQ=["aiSign","aiChip","aiChat","aiDoc","aiHeart"],HOLD=4400,CLOUD=2800;let on=0,ph="",tm=0;setInterval(()=>{const c=document.querySelector('.s[data-p="cover"]'),act=c&&c.classList.contains("on");if(act&&!on){on=1;ph="aiSign";tm=Date.now()}if(!act){on=0;return}const D=window.__deck;if(!D||!D.morph)return;const e=Date.now()-tm,cyc=HOLD+CLOUD,k=Math.floor(e/cyc),r=e%cyc,want=r<HOLD?SEQ[k%SEQ.length]:"aiCloud";if(want!=ph){ph=want;try{D.morph(want)}catch(x){}}},150)})()</script>
 <script>setInterval(()=>document.querySelectorAll(".s video").forEach(v=>{const on=v.closest(".s").classList.contains("on");if(on&&v.paused){v.currentTime=0;v.play().catch(()=>{})}else if(!on&&!v.paused)v.pause()}),300)</script>
 </body></html>
