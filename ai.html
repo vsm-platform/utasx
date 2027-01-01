@@ -147,7 +147,7 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
 .cp td:nth-child(1){width:22%;font-weight:700}.cp td:nth-child(2){width:24%}.cp td:nth-child(3){width:34%}.vd{display:inline-block;border-radius:20px;padding:6px 16px;font-size:24px;font-weight:800;color:#fff}.vd.hi{background:var(--accent)}.vd.eq{background:#8a92ad}.vd.ok{background:#2f8f66}
 .bigrow{display:flex;align-items:baseline;gap:28px}.bigrow .pc{font-size:70px;font-weight:800;opacity:.9}.lgx{position:absolute;inset-inline-start:150px;top:985px;display:flex;gap:30px;font-size:25px;font-weight:600}.lgx span{display:flex;align-items:center;gap:10px}
 .lgx i{width:22px;height:22px;border-radius:50%;display:inline-block}.c-or{background:var(--main)}.c-ord{background:#f7941dbb}.c-bl{background:var(--second)}.c-wh{background:var(--ink)}.c-gr{background:#ffffff2e}.c-hot{background:var(--hot)}</style></head>
-<body class="dark"><script>window.NOGL=/[?&](presenter|remote)/.test(location.search)</script>
+<body class="dark"><script>window.NOGL=/[?&#](presenter|remote)/.test(location.search+location.hash)</script>
 <div id="stage"><canvas id="gl"></canvas>
 <section class="s" data-p="intro" data-dark data-f="aiSignC" data-name="Before we start: Ai designs" data-nopg></section>
 <section class="s" data-p="o1" data-dark data-f="ocean" data-name="Opening: Thank you" data-nopg>
@@ -721,7 +721,7 @@ window.__deck={show,S,steps,WARN,DOTS,K,next,prev,morph,get i(){return i},get k(
 <script>// ============ Two screens and phone remote (presenter window + Firebase RTDB over REST) ============
 (()=>{
 const $=q=>document.querySelector(q);
-const D=window.__deck,Q=new URLSearchParams(location.search),BASE=location.href.split(/[?#]/)[0];
+const D=window.__deck,Q=new URLSearchParams(location.search||location.hash.replace(/^#/,'?')),BASE=location.href.split(/[?#]/)[0];
 const DB='https://utasx-f7719-default-rtdb.europe-west1.firebasedatabase.app',PFX='amsr',TARGET=25*60;
 const MODE=Q.has('preview')?'preview':Q.has('presenter')?'presenter':Q.has('remote')?'remote':'audience';
 const S=D.S,N=S.length,steps=s=>+(s.dataset.steps||0);
