@@ -149,6 +149,7 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
 .lgx i{width:22px;height:22px;border-radius:50%;display:inline-block}.c-or{background:var(--main)}.c-ord{background:#f7941dbb}.c-bl{background:var(--second)}.c-wh{background:var(--ink)}.c-gr{background:#ffffff2e}.c-hot{background:var(--hot)}</style></head>
 <body class="dark"><script>window.NOGL=/[?&](presenter|remote)/.test(location.search)</script>
 <div id="stage"><canvas id="gl"></canvas>
+<section class="s" data-p="intro" data-dark data-f="aiSignC" data-name="Before we start: Ai designs" data-nopg></section>
 <section class="s" data-p="o1" data-dark data-f="ocean" data-name="Opening: Thank you" data-nopg>
  <div class="ty"><b>THANK YOU<i>.</i></b><span>Questions &amp; Discussion</span></div>
  <aside data-t="notes.o1"></aside></section>
@@ -414,6 +415,7 @@ const TOPIC={
  palette:{bg:'#0b1236',ink:'#f3f5ff',main:'#f7941d',second:'#86a2ff',deep:'#2b3990',hot:'#ff6a2b',lightBg:'#f6f7fb',lightInk:'#18224f',accent:'#e9692c'},
  coverSize:760,
  notes:{
+  intro:'(No speaking. This slide plays while people sit down. Press next to start.)',
   o1:'Thank you very much for your attention. We would be happy to take your questions.',
   o2:'Actually, before you ask us your questions, let me show you the questions we asked our doctors.',
   o3:'We asked them whether they intend to use AI in their work.',
@@ -501,6 +503,7 @@ EXTRA.why=()=>[['heart',150],['flag',585],['document',1020],['calendar',1455]].m
 // ---------------- presenter view: who speaks, terms on the slide, likely questions ----------------
 const I='Ismail',SA='Saif',B='Both';
 const PRES={
+ intro:{who:I,terms:[],qa:[]},
  o1:{who:I,terms:[],qa:[]},
  o2:{who:I,terms:[['The survey','Our real online questionnaire, shown as a doctor saw it on the phone.']],qa:[['Was the survey in Arabic?','Questions in English; consent and help notes in English and Arabic.',I]]},
  o3:{who:I,terms:[['Intention to use (BI)','TAM2 item BI1; 5-point agreement scale.']],qa:[]},
@@ -535,7 +538,8 @@ const PRES={
 const ECG=[[1190,760],[1320,760],[1342,742],[1364,760],[1400,760],[1418,784],[1450,610],[1486,815],[1508,760],[1560,760],[1595,728],[1632,760],[1850,760]];
 const ecgPt=()=>{let len=0;const seg=[];for(let k=1;k<ECG.length;k++){const l=Math.hypot(ECG[k][0]-ECG[k-1][0],ECG[k][1]-ECG[k-1][1]);seg.push(l);len+=l}
  let r=R01()*len,k=0;while(r>seg[k]){r-=seg[k];k++}const t=r/seg[k],a=ECG[k],b=ECG[k+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
-let AISIGN=null;
+let AISIGN={};
+const mkS=(dx,fn)=>mk(1.4,0,i=>{const v=fn(i);v[0]+=dx;return v});
 OBJECTS.chip={parts:[[0,'M48 40H152Q160 40 160 48V152Q160 160 152 160H48Q40 160 40 152V48Q40 40 48 40ZM56 54Q54 54 54 56V144Q54 146 56 146H144Q146 146 146 144V56Q146 54 144 54Z'],
  [2,'M62 20h9v20h-9ZM86 20h9v20h-9ZM110 20h9v20h-9ZM134 20h9v20h-9ZM62 160h9v20h-9ZM86 160h9v20h-9ZM110 160h9v20h-9ZM134 160h9v20h-9ZM20 62h20v9h-20ZM20 86h20v9h-20ZM20 110h20v9h-20ZM20 134h20v9h-20ZM160 62h20v9h-20ZM160 86h20v9h-20ZM160 110h20v9h-20ZM160 134h20v9h-20Z']]};
 OBJECTS.bubble={parts:[[0,'M44 26H156Q182 26 182 52V118Q182 144 156 144H92L52 178L60 144H44Q18 144 18 118V52Q18 26 44 26Z']]};
@@ -543,21 +547,34 @@ const CVTXT={};const cvTxt=(t,sz,x,y)=>{const k=t+sz+'_'+y;if(!CVTXT[k])CVTXT[k]
 const cvTint=(fn,c,a)=>()=>{const v=fn();v[3]=RGB[c];v[4]=a;return v};
 const bgStar=()=>[R01()*1920,R01()*1080,0,RGB[2],.1];
 Object.assign(MYFORMS,{
- aiSign:()=>{if(AISIGN)return AISIGN;const T=cvTxt('Ai',520,1520,450);return AISIGN=mk(1.4,0,i=>{const q=i%100;
+ aiSign:(dx=0)=>{if(AISIGN[dx])return AISIGN[dx];const T=cvTxt('Ai',520,1520,450);return AISIGN[dx]=mkS(dx,i=>{const q=i%100;
    if(q<26){const[x,y]=ecgPt(),o=(R01()-.5)*10,core=Math.abs(o)<2.2;return[x,y+o,0,RGB[core?1:2],core?.98:.8]}
    if(q<30)return bgStar();const[x,y]=T();return[x,y,(R01()-.5)*30,RGB[R01()<.22?4:0],.95]})},
- aiChip:()=>{const F=flatShape('chip',1520,520,620),T=cvTxt('Ai',190,1520,500);return mk(1.4,0,i=>{const q=i%100;if(q<4)return bgStar();
+ aiChip:(dx=0)=>{const F=flatShape('chip',1520,520,620),T=cvTxt('Ai',190,1520,500);return mkS(dx,i=>{const q=i%100;if(q<4)return bgStar();
    if(q<40){const[x,y]=T();return[x,y,0,RGB[1],.98]}const v=F();v[4]=.9;return v})},
- aiChat:()=>{const F=cvTint(flatShape('bubble',1520,500,640),0,.42),T=cvTxt('Ai',230,1520,455),D=[[1440,600],[1520,600],[1600,600]];return mk(1.4,0,i=>{const q=i%100;if(q<4)return bgStar();
+ aiChat:(dx=0)=>{const F=cvTint(flatShape('bubble',1520,500,640),0,.42),T=cvTxt('Ai',230,1520,455),D=[[1440,600],[1520,600],[1600,600]];return mkS(dx,i=>{const q=i%100;if(q<4)return bgStar();
    if(q<34){const[x,y]=T();return[x,y,0,RGB[1],1]}if(q<42){const d=D[i%3],a=R01()*6.283,r=Math.sqrt(R01())*20;return[d[0]+Math.cos(a)*r,d[1]+Math.sin(a)*r,0,RGB[2],1]}return F()})},
- aiDoc:()=>{const P=cvTint(flatShape('person',1420,610,560),2,.85),F=cvTint(flatShape('bubble',1700,300,300),0,.55),T=cvTxt('Ai',110,1700,282);return mk(1.4,0,i=>{const q=i%100;if(q<4)return bgStar();
+ aiDoc:(dx=0)=>{const P=cvTint(flatShape('person',1420,610,560),2,.85),F=cvTint(flatShape('bubble',1700,300,300),0,.55),T=cvTxt('Ai',110,1700,282);return mkS(dx,i=>{const q=i%100;if(q<4)return bgStar();
    if(q<58)return P();if(q<70){const[x,y]=T();return[x,y,0,RGB[1],1]}return F()})},
- aiHeart:()=>{const H=cvTint(flatShape('heart',1520,520,640),4,.5),T=cvTxt('Ai',190,1520,445);return mk(1.4,0,i=>{const q=i%100;if(q<4)return bgStar();
+ aiHeart:(dx=0)=>{const H=cvTint(flatShape('heart',1520,520,640),4,.5),T=cvTxt('Ai',190,1520,445);return mkS(dx,i=>{const q=i%100;if(q<4)return bgStar();
    if(q<24){const[x0,y0]=ecgPt(),x=x0+40,y=y0-100,o=(R01()-.5)*9,core=Math.abs(o)<2;return[x,y+o,0,RGB[core?1:2],core?1:.85]}
    if(q<46){const[x,y]=T();return[x,y,0,RGB[1],1]}return H()})},
- aiCloud:()=>mk(1.4,0,i=>{const u=R01()*2-1,th=R01()*6.283,rr=Math.cbrt(R01())*430,sx=Math.sqrt(1-u*u),r=R01();
+ aiSteth:(dx=0)=>{const T=cvTxt('Ai',150,1730,628);
+  const q2=(a,c,b,t)=>[(1-t)*(1-t)*a[0]+2*(1-t)*t*c[0]+t*t*b[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*c[1]+t*t*b[1]];
+  const c3=(a,c,d,b,t)=>{const u=1-t;return[u*u*u*a[0]+3*u*u*t*c[0]+3*u*t*t*d[0]+t*t*t*b[0],u*u*u*a[1]+3*u*u*t*c[1]+3*u*t*t*d[1]+t*t*t*b[1]]};
+  const brush=(p,w)=>{const a=R01()*6.283,r=Math.sqrt(R01())*w;return[p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r]};
+  return mkS(dx,i=>{const q=i%100;if(q<4)return bgStar();
+   if(q<30){const t=R01(),p=R01()<.5?q2([1370,200],[1350,500],[1520,540],t):q2([1670,200],[1690,500],[1520,540],t);const[x,y]=brush(p,13);return[x,y,0,RGB[2],.95]}
+   if(q<34){const e=R01()<.5?[1370,190]:[1670,190],[x,y]=brush(e,24);return[x,y,0,RGB[1],1]}
+   if(q<50){const[x,y]=brush(c3([1520,540],[1510,860],[1730,900],[1730,770],R01()),13);return[x,y,0,RGB[2],.95]}
+   if(q<72){const a=R01()*6.283,r=140+(R01()-.5)*34;return[1730+Math.cos(a)*r,630+Math.sin(a)*r,0,RGB[0],.95]}
+   if(q<80){const a=R01()*6.283,r=Math.sqrt(R01())*120;return[1730+Math.cos(a)*r,630+Math.sin(a)*r,0,RGB[0],.25]}
+   const[x,y]=T();return[x,y,0,RGB[1],1]})},
+ aiCloud:(dx=0)=>mkS(dx,i=>{const u=R01()*2-1,th=R01()*6.283,rr=Math.cbrt(R01())*430,sx=Math.sqrt(1-u*u),r=R01();
   return[1520+rr*sx*Math.cos(th)*.82,540+rr*u*.95,rr*sx*Math.sin(th),RGB[r<.5?0:r<.8?2:1],.55]})
 });
+
+["aiSign","aiChip","aiChat","aiDoc","aiSteth","aiHeart","aiCloud"].forEach(n=>{MYFORMS[n+"C"]=()=>MYFORMS[n](-560)});
 </script><script>{
 // ============ ENGINE: do not edit for a new topic. Configure topic.js; add slides in deck.html. ============
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],fmt=n=>Math.round(n).toLocaleString('en-US'),sum=a=>a.reduce((x,y)=>x+y,0);
@@ -838,6 +855,6 @@ if(MODE=='presenter'){
 }
 })();
 </script>
-<script>(()=>{const SEQ=["aiSign","aiChip","aiChat","aiDoc","aiHeart"],HOLD=4400,CLOUD=2800;let on=0,ph="",tm=0;setInterval(()=>{const c=document.querySelector('.s[data-p="cover"]'),act=c&&c.classList.contains("on");if(act&&!on){on=1;ph="aiSign";tm=Date.now()}if(!act){on=0;return}const D=window.__deck;if(!D||!D.morph)return;const e=Date.now()-tm,cyc=HOLD+CLOUD,k=Math.floor(e/cyc),r=e%cyc,want=r<HOLD?SEQ[k%SEQ.length]:"aiCloud";if(want!=ph){ph=want;try{D.morph(want)}catch(x){}}},150)})()</script>
+<script>(()=>{const SEQ=["aiSign","aiChip","aiChat","aiDoc","aiSteth","aiHeart"],HOLD=3000,CLOUD=1300;let cur=null,ph="",tm=0;setInterval(()=>{const c=document.querySelector('.s.on[data-p="intro"],.s.on[data-p="cover"]');if(c!==cur){cur=c;if(c){ph="";tm=Date.now()}}if(!c)return;const D=window.__deck;if(!D||!D.morph)return;const e=Date.now()-tm,cyc=HOLD+CLOUD,k=Math.floor(e/cyc),r=e%cyc,sx=c.dataset.p=="intro"?"C":"",want=(r<HOLD?SEQ[k%SEQ.length]:"aiCloud")+sx;if(!ph){ph=want;return}if(want!=ph){ph=want;try{D.morph(want)}catch(x){}}},150)})()</script>
 <script>setInterval(()=>document.querySelectorAll(".s video").forEach(v=>{const on=v.closest(".s").classList.contains("on");if(on&&v.paused){v.currentTime=0;v.play().catch(()=>{})}else if(!on&&!v.paused)v.pause()}),300)</script>
 </body></html>
