@@ -146,7 +146,29 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
 .tt>b{grid-column:1/-1;font-size:28px}.tt div span{display:block;font-size:26px;font-weight:700}.tt div em{font-style:normal;font-size:25px;color:var(--accent);font-weight:700}.tt div.n em{color:#8a92ad}
 .cp td:nth-child(1){width:22%;font-weight:700}.cp td:nth-child(2){width:24%}.cp td:nth-child(3){width:34%}.vd{display:inline-block;border-radius:20px;padding:6px 16px;font-size:24px;font-weight:800;color:#fff}.vd.hi{background:var(--accent)}.vd.eq{background:#8a92ad}.vd.ok{background:#2f8f66}
 .bigrow{display:flex;align-items:baseline;gap:28px}.bigrow .pc{font-size:70px;font-weight:800;opacity:.9}.lgx{position:absolute;inset-inline-start:150px;top:985px;display:flex;gap:30px;font-size:25px;font-weight:600}.lgx span{display:flex;align-items:center;gap:10px}
-.lgx i{width:22px;height:22px;border-radius:50%;display:inline-block}.c-or{background:var(--main)}.c-ord{background:#f7941dbb}.c-bl{background:var(--second)}.c-wh{background:var(--ink)}.c-gr{background:#ffffff2e}.c-hot{background:var(--hot)}</style></head>
+.lgx i{width:22px;height:22px;border-radius:50%;display:inline-block}.c-or{background:var(--main)}.c-ord{background:#f7941dbb}.c-bl{background:var(--second)}.c-wh{background:var(--ink)}.c-gr{background:#ffffff2e}.c-hot{background:var(--hot)}</style><style>
+.ob tr[data-s]{transform:none;opacity:1}.ob tr[data-s] td{transition:opacity .6s,transform .7s var(--ez),background .5s}.ob tr[data-s]:not(.in) td{opacity:0!important;transform:translateX(-70px)}
+.ob tr td{transition:opacity .5s,background .5s}.ob tr td i{transition:background .5s,box-shadow .5s,transform .5s}
+.s[data-step="0"] .ob tr.r1 td,.s[data-step="1"] .ob tr.r2 td,.s[data-step="2"] .ob tr.r3 td,.s[data-step="3"] .ob tr.r4 td,.s[data-step="4"] .ob tr.r5 td{background:#fff3e6}
+.s[data-step="0"] .ob tr.r1 td i,.s[data-step="1"] .ob tr.r2 td i,.s[data-step="2"] .ob tr.r3 td i,.s[data-step="3"] .ob tr.r4 td i,.s[data-step="4"] .ob tr.r5 td i{background:var(--accent);box-shadow:0 0 0 7px #e9692c33;transform:scale(1.08)}
+.s[data-step="1"] .ob tr.r1 td,.s[data-step="2"] .ob :is(tr.r1,tr.r2) td,.s[data-step="3"] .ob :is(tr.r1,tr.r2,tr.r3) td,.s[data-step="4"] .ob :is(tr.r1,tr.r2,tr.r3,tr.r4) td{opacity:.45}
+.hs{position:absolute;inset-inline-start:110px;top:850px;width:1700px;height:130px}
+.hs>div{position:absolute;inset:0;display:flex;align-items:center;gap:18px;flex-wrap:nowrap;opacity:0;transform:translateY(16px);transition:opacity .45s,transform .6s var(--ez)}
+.s[data-step="0"] .hs .h0,.s[data-step="1"] .hs .h1,.s[data-step="2"] .hs .h2,.s[data-step="3"] .hs .h3,.s[data-step="4"] .hs .h4,.s[data-step="5"] .hs .h5{opacity:1;transform:none;transition-delay:.55s}
+.hs .hl{white-space:nowrap;flex:none;font-size:22px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-inline-end:6px}
+.hs .hc{font-size:27px;font-weight:600;color:var(--link);border:2.5px solid #18224f33;border-radius:40px;padding:10px 24px;background:#fff}
+.hs .hc b{color:var(--accent);margin-inline-end:12px}.hs .hc.ng{border-style:dashed;border-color:#e9692c99}
+.hs .hc.mt{border-radius:14px;max-width:1330px;line-height:1.3}.hs .hc.sm5 b{font-size:30px}
+</style><style>
+#trk{position:absolute;inset-inline-start:110px;bottom:30px;display:flex;gap:0;font-size:17px;font-weight:600;letter-spacing:.3px;color:var(--link);opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+#trk.on{opacity:1}body.dark #trk{color:#f3f5ff}
+#trk span{opacity:.32;transition:opacity .4s,color .4s}#trk span.d{opacity:.72}#trk span.c{opacity:1;color:var(--accent);font-weight:800}
+#trk i{font-style:normal;opacity:.35;margin:0 8px}
+</style><style>
+.s .au{opacity:0}.s.on .au{animation:auin .9s var(--ez) forwards;animation-delay:var(--d)}
+@keyframes auin{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.s .foot{bottom:76px}.pr .ex{margin-top:26px;font-size:25px;line-height:1.45;color:var(--link);border-inline-start:4px solid var(--accent);padding-inline-start:16px}
+</style></head>
 <body class="dark"><script>window.NOGL=/[?&#](presenter|remote)/.test(location.search+location.hash)</script>
 <div id="stage"><canvas id="gl"></canvas>
 <section class="s" data-p="intro" data-dark data-f="aiSignC" data-name="Before we start: Ai designs" data-nopg></section>
@@ -221,9 +243,10 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
  </div>
  <aside data-t="notes.problem"></aside></section>
 
-<section class="s" data-name="Objectives and questions" data-p="objectives">
+<section class="s" data-name="Objectives and questions" data-p="objectives" data-steps="5">
  <h2>Research objectives and questions</h2>
- <table class="ob"><tr><th></th><th>Research objective</th><th>Research question</th><th>Tested by</th></tr><tr class="up" style="--d:0.35s"><td><i>1</i></td><td>To describe how often doctors use AI tools, which tools, and for which clinical and non-clinical purposes.</td><td>How often do doctors use AI, which tools, and for which purposes?</td><td><em>descriptive</em></td></tr><tr class="up" style="--d:0.47s"><td><i>2</i></td><td>To investigate whether perceived usefulness and ease of use predict intention to use AI.</td><td>Do usefulness and ease of use predict intention to use AI?</td><td><em>H1 · H2 · H3</em></td></tr><tr class="up" style="--d:0.59s"><td><i>3</i></td><td>To examine whether perceived risk predicts intention and clinical AI use.</td><td>How does perceived risk affect intended and clinical use?</td><td><em>H4 · H7</em></td></tr><tr class="up" style="--d:0.71s"><td><i>4</i></td><td>To examine whether intention predicts actual and clinical use, and whether training is linked to more use.</td><td>Does intention predict use, and is training linked to more use?</td><td><em>H5 · H6 · H8</em></td></tr><tr class="up" style="--d:0.83s"><td><i>5</i></td><td>To compare AI use and views by grade, age, sex, nationality, area of practice, workplace and experience.</td><td>Do use and views differ between groups of doctors?</td><td><em>exploratory</em></td></tr></table>
+ <table class="ob"><tr><th></th><th>Research objective</th><th>Research question</th><th>Tested by</th></tr><tr class="up r1" style="--d:0.35s"><td><i>1</i></td><td>To describe how often doctors use AI tools, which tools, and for which clinical and non-clinical purposes.</td><td>How often do doctors use AI, which tools, and for which purposes?</td><td><em>descriptive</em></td></tr><tr class="up r2" style="--d:0.35s" data-s="1"><td><i>2</i></td><td>To investigate whether perceived usefulness and ease of use predict intention to use AI.</td><td>Do usefulness and ease of use predict intention to use AI?</td><td><em>H1 · H2 · H3</em></td></tr><tr class="up r3" style="--d:0.35s" data-s="2"><td><i>3</i></td><td>To examine whether perceived risk predicts intention and clinical AI use.</td><td>How does perceived risk affect intended and clinical use?</td><td><em>H4 · H7</em></td></tr><tr class="up r4" style="--d:0.35s" data-s="3"><td><i>4</i></td><td>To examine whether intention predicts actual and clinical use, and whether training is linked to more use.</td><td>Does intention predict use, and is training linked to more use?</td><td><em>H5 · H6 · H8</em></td></tr><tr class="up r5" style="--d:0.35s" data-s="4"><td><i>5</i></td><td>To compare AI use and views by grade, age, sex, nationality, area of practice, workplace and experience.</td><td>Do use and views differ between groups of doctors?</td><td><em>exploratory</em></td></tr></table>
+ <div class="hs"><div class="h0"><span class="hl">Objective 1 · descriptive</span><span class="hc mt">Frequencies and percentages: how often, which tools, which purposes, which clinical tasks</span></div><div class="h1"><span class="hl">Objective 2</span><span class="hc"><b>H1</b>Usefulness → Intention (+)</span><span class="hc"><b>H2</b>Ease of use → Intention (+)</span><span class="hc"><b>H3</b>Ease of use → Usefulness (+)</span></div><div class="h2"><span class="hl">Objective 3</span><span class="hc ng"><b>H4</b>Risk → Intention (−)</span><span class="hc ng"><b>H7</b>Risk → Clinical use (−)</span></div><div class="h3"><span class="hl">Objective 4</span><span class="hc"><b>H5</b>Intention → AI use (+)</span><span class="hc"><b>H6</b>Intention → Clinical use (+)</span><span class="hc"><b>H8</b>Training → AI use (+)</span></div><div class="h4"><span class="hl">Objective 5 · exploratory</span><span class="hc mt">Chi-square, Fisher's exact test, t-tests and ANOVA across grade, age, sex, nationality, area, workplace and experience</span></div><div class="h5"><span class="hl">In total</span><span class="hc sm5"><b>5</b>objectives</span><span class="hc sm5"><b>8</b>hypotheses</span><span class="hc sm5"><b>SPSS 26</b>analysis</span></div></div>
  <aside data-t="notes.objectives"></aside></section>
 
 <section class="s" data-name="Literature review" data-p="lit">
@@ -285,8 +308,10 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
   <tr class="up" style="--d:.54s"><td><em>RQ3 · H4, H7</em></td><td>Risk → intention; risk → clinical use</td><td>Multiple regression (Models 2, 4)</td></tr>
   <tr class="up" style="--d:.66s"><td><em>RQ4 · H5, H6, H8</em></td><td>Intention → use and clinical use; training → use</td><td>Regression (Models 3, 4); chi-square; t-test</td></tr>
   <tr class="up" style="--d:.78s"><td><em>RQ4 · RQ5</em></td><td>Differences between groups of doctors</td><td>Chi-square, independent t-test, one-way ANOVA</td></tr></table>
- <div class="ck up" style="--d:1s"><span>Reliability: Cronbach's α ≥ .70 (all .78–.96)</span><span>Fisher's exact when an expected count &lt; 5</span><span>Levene's test → Welch when variances differ</span><span>Tukey post hoc after ANOVA</span><span>VIF &lt; 2 · Durbin-Watson</span></div>
  <aside data-t="notes.plan"></aside></section>
+
+<section class="s" data-p="reveal" data-dark data-f="seeres" data-name="Let's see the results">
+ <aside data-t="notes.reveal"></aside></section>
 
 <section class="s" data-p="doctors" data-dark data-steps="2" data-f="docs0,docs1,docs2" data-name="112 doctors">
  <h2 style="top:70px">Three in four doctors already use AI with patients</h2>
@@ -306,9 +331,9 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
 
 <section class="s" data-p="groups" data-steps="2" data-name="Group differences">
  <h2>Training and seniority go with more regular use</h2>
- <div class="pr" data-s="0" style="inset-inline-start:110px"><h3>Formal AI training</h3><div class="b"><div>Trained (19)<b style="color:var(--accent)">63.2%</b></div><div class="t"><i style="--v:63.2;--c:var(--accent)"></i></div></div><div class="b"><div>Not trained (93)<b>34.4%</b></div><div class="t"><i style="--v:34.4;--c:#9aa3c0"></i></div></div><div class="pv">Regular use · χ² = 5.47, p = .019</div></div>
- <div class="pr" data-s="1" style="inset-inline-start:700px"><h3>Grade</h3><div class="b"><div>Specialists, consultants<b style="color:var(--accent)">53.2%</b></div><div class="t"><i style="--v:53.2;--c:var(--accent)"></i></div></div><div class="b"><div>GPs, MOs and residents<b>29.2%</b></div><div class="t"><i style="--v:29.2;--c:#9aa3c0"></i></div></div><div class="pv">Regular use · χ² = 6.57, p = .010</div></div>
- <div class="pr" data-s="2" style="inset-inline-start:1290px"><h3>Age</h3><div class="b"><div>Under 40<b style="color:var(--accent)">91.2%</b></div><div class="t"><i style="--v:91.2;--c:var(--accent)"></i></div></div><div class="b"><div>40 and over<b>76.4%</b></div><div class="t"><i style="--v:76.4;--c:#9aa3c0"></i></div></div><div class="pv">Any AI use · χ² = 4.59, p = .032</div></div>
+ <div class="pr" data-s="0" style="inset-inline-start:110px"><h3>Formal AI training</h3><div class="b"><div>Trained (19)<b style="color:var(--accent)">63.2%</b></div><div class="t"><i style="--v:63.2;--c:var(--accent)"></i></div></div><div class="b"><div>Not trained (93)<b>34.4%</b></div><div class="t"><i style="--v:34.4;--c:#9aa3c0"></i></div></div><div class="pv">Regular use · χ² = 5.47, p = .019</div><p class="ex">Almost twice as many trained doctors use AI regularly. The gap is significant, so it is unlikely to be chance.</p></div>
+ <div class="pr" data-s="1" style="inset-inline-start:700px"><h3>Grade</h3><div class="b"><div>Specialists, consultants<b style="color:var(--accent)">53.2%</b></div><div class="t"><i style="--v:53.2;--c:var(--accent)"></i></div></div><div class="b"><div>GPs, MOs and residents<b>29.2%</b></div><div class="t"><i style="--v:29.2;--c:#9aa3c0"></i></div></div><div class="pv">Regular use · χ² = 6.57, p = .010</div><p class="ex">Senior doctors use AI regularly almost twice as often as GPs, MOs and residents.</p></div>
+ <div class="pr" data-s="2" style="inset-inline-start:1290px"><h3>Age</h3><div class="b"><div>Under 40<b style="color:var(--accent)">91.2%</b></div><div class="t"><i style="--v:91.2;--c:var(--accent)"></i></div></div><div class="b"><div>40 and over<b>76.4%</b></div><div class="t"><i style="--v:76.4;--c:#9aa3c0"></i></div></div><div class="pv">Any AI use · χ² = 4.59, p = .032</div><p class="ex">Younger doctors are more likely to use AI at all, but three in four doctors over 40 use it too.</p></div>
  <p class="sm foot">Regular use = several times a week or more. Trained doctors also scored higher on clinical use (t-test, p = .029).</p>
  <aside data-t="notes.groups"></aside></section>
 
@@ -341,13 +366,13 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
  <p class="sm foot">Higher clinical use may reflect growth in AI use since earlier surveys, asking about five specific tasks, and doctors who use AI being more likely to answer.</p>
  <aside data-t="notes.compare"></aside></section>
 
-<section class="s" data-p="recs" data-steps="3" data-name="Recommendations">
+<section class="s" data-p="recs" data-name="Recommendations">
  <h2>What the MOH can do now</h2>
  <svg class="abs" style="left:0;top:0" width="1920" height="1080" data-extra="recs"></svg>
- <div class="rc" style="inset-inline-start:110px"><div class="n">1</div><b>Train doctors first</b><p>79.1% of clinical users had no training. Start with GPs and MOs, and teach how to check AI answers against guidelines.</p></div>
- <div class="rc" data-s="1" style="inset-inline-start:560px"><div class="n">2</div><b>Guidance for clinical use</b><p>Clear rules on accountability (a concern for 56.3%), built on the national AI policy (MTCIT, 2025).</p></div>
- <div class="rc" data-s="2" style="inset-inline-start:1010px"><div class="n">3</div><b>Recommend checked tools</b><p>Only 12.8% use medical AI tools. Evaluate tools that cite their sources and approve a short list.</p></div>
- <div class="rc" data-s="3" style="inset-inline-start:1460px"><div class="n">4</div><b>Repeat the survey yearly</b><p>This study is the baseline to follow use after training and guidance.</p></div>
+ <div class="rc au" style="inset-inline-start:110px;--d:0.6s"><div class="n">1</div><b>Train doctors first</b><p>79.1% of clinical users had no training. Start with GPs and MOs, and teach how to check AI answers against guidelines.</p></div>
+ <div class="rc au" style="inset-inline-start:560px;--d:3.6s"><div class="n">2</div><b>Guidance for clinical use</b><p>Clear rules on accountability (a concern for 56.3%), built on the national AI policy (MTCIT, 2025).</p></div>
+ <div class="rc au" style="inset-inline-start:1010px;--d:6.6s"><div class="n">3</div><b>Recommend checked tools</b><p>Only 12.8% use medical AI tools. Evaluate tools that cite their sources and approve a short list.</p></div>
+ <div class="rc au" style="inset-inline-start:1460px;--d:9.6s"><div class="n">4</div><b>Repeat the survey yearly</b><p>This study is the baseline to follow use after training and guidance.</p></div>
  <aside data-t="notes.recs"></aside></section>
 
 <section class="s" data-p="limits" data-name="Limitations">
@@ -368,7 +393,7 @@ table.ob{position:absolute;inset-inline-start:110px;top:200px;width:1700px;borde
  <div class="ty"><b>THANK YOU<i>.</i></b><span>Questions &amp; Discussion</span></div>
  <aside data-t="notes.bye"></aside></section>
 
-<div id="bar"></div><div id="pg"></div></div>
+<div id="trk"></div><div id="bar"></div><div id="pg"></div></div>
 <div id="note"></div><div id="ctl"><button id="bp"></button><button id="bn"></button><button id="ba"></button><button id="bo"></button><button id="bf"></button></div>
 <script>// Every object is drawn in a 200x200 box as parts: [colour index, SVG path]. Later parts paint over earlier ones.
 // colour index: 0 main, 1 light (ink), 2 second, 3 deep, 4 hot.  The engine inflates the silhouette into a 3D dot cloud,
@@ -434,15 +459,16 @@ const TOPIC={
   worry:'Doctors are not naive about AI. Seventy-three of them worry that it gives incorrect information. | But forty-five of those same doctors used it with patients last month, without any training.',
   groups:'Who uses AI more? Trained doctors were regular users almost twice as often. | Specialists and consultants used it regularly more than general practitioners and medical officers. | And doctors under forty were more likely to use it at all.',
   results:'This is the model with our results. Usefulness was the strongest driver of intention, then ease of use. Together they explain almost sixty percent of intention. Intention drives use, and training adds to use beyond intention. | Six of eight hypotheses were supported. The two that failed are both about risk. Worry did not stop intention, and it did not stop clinical use.',
-  recs:'So what should change? First, training, starting with general practitioners and medical officers, who use AI clinically but are the least trained. | Second, clear MOH guidance for clinical use, built on the national AI policy. | Third, a short list of recommended tools, so doctors move from general chatbots to checked medical tools. | And fourth, repeat this survey every year to follow the change.',
+  recs:'So what should change? First, training, starting with general practitioners and medical officers, who use AI clinically but are the least trained. Second, clear MOH guidance for clinical use, built on the national AI policy. Third, a short list of recommended tools, so doctors move from general chatbots to checked medical tools. And fourth, repeat this survey every year to follow the change.',
   limits:'Our study has limits. One in four doctors answered, from one governorate. Answers are self-reported, and the design is a snapshot, so we cannot claim cause and effect.',
   end:'AI is already in the clinic. | The question is no longer whether doctors use it, but whether they are trained and guided to use it safely.',
   background:'Doctors did not wait for permission. At Sultan Qaboos University Hospital, about three in ten physicians already used AI chatbots in clinical practice, and only eleven percent had formal training. | In the United Kingdom, clinical use among general practitioners rose from twenty to twenty-five percent in one year. | Across fifty countries, fewer than one in five physicians had formal training. Oman published a national AI policy in 2025, but we found no MOH guidance yet for clinical use.',
   problem:'So this is our problem. Doctors already use AI with patients, ahead of training and guidance. Earlier Omani studies described knowledge and attitudes, but none tested what drives this use. | Why does it matter? Patient safety, because AI now informs diagnosis and treatment. It is the first test of this model among doctors in Oman. It tells the Ministry who to train first and what guidance is needed. And it gives a baseline to measure change.',
-  objectives:'Our study has five objectives, each with its research question. The first describes use. Objectives two to four are tested with eight hypotheses. The fifth compares groups of doctors.',
+  objectives:'Our study has five objectives, each with its own research question. First, we describe how often doctors use AI, which tools, and for what. This part is descriptive.|Second, do usefulness and ease of use predict the intention to use AI? This is tested by hypotheses one, two and three.|Third, how does perceived risk affect intention and clinical use? Hypotheses four and seven. Here we expected a negative effect.|Fourth, does intention lead to actual and clinical use, and is training linked to more use? Hypotheses five, six and eight.|Fifth, do use and views differ between groups of doctors? This part is exploratory, tested with chi-square, t-tests and ANOVA.|So: five objectives and eight hypotheses, all tested in SPSS.',
   lit:'We reviewed recent studies, mostly from 2025 and 2026. In Oman, the studies at SQUH and in North Al Batinah described use and readiness but did not test a model. In China, ease of use was the strongest predictor; in Türkiye it was usefulness. Risk had no effect in China and Saudi Arabia, but a negative effect in the UAE. And across fifty countries, training predicted use.',
   method:'Our design is a quantitative, cross-sectional online survey. The questionnaire has thirty-two items in four sections: background, AI use, AI in patient care, and views on AI. The views scales were adopted from published studies: TAM2 for usefulness, ease of use and intention, and Dai and colleagues for risk. Data were collected from the eighteenth of November to the ninth of December, anonymously, with Ministry ethics approval.',
-  plan:'Each question has its test. Descriptive statistics for question one. Multiple regression for the hypotheses. Chi-square, t-tests and ANOVA to compare groups. We checked reliability with Cronbach alpha, and the assumptions of each test: Levene for equal variances, Fisher exact test for small counts, and VIF for multicollinearity.',
+  plan:'Each question has its test. Descriptive statistics for question one. Multiple regression for the hypotheses. Chi-square, t-tests and ANOVA to compare groups. All in SPSS 26, at the five percent level.',
+  reveal:'So, what did the one hundred and twelve doctors tell us? Let us see the results.',
   tanova:'ANOVA compared non-users, occasional users and regular users. Regular users found AI more useful and easier to use, and intended to use it more. All three differences were significant, with large effects. | But look at risk: no difference. Regular users were as worried as non-users. The t-tests tell the same story: clinical users scored higher on usefulness and intention, but not lower on risk.',
   compare:'How do our results compare? Clinical use was much higher than earlier reports, partly because AI use has grown and we asked about five specific tasks. Usefulness leading intention agrees with Türkiye, but not with China. Risk not stopping use agrees with China and Saudi Arabia, but not with the UAE. And training adds to use, as in the fifty-country study.',
   trust:'How did we sample? The population is small and reachable, so we invited all four hundred and five doctors. Those who answered form a non-probability, voluntary response sample. | One hundred and twelve answered, twenty-seven point seven percent. Our regression needed at least seventy-seven, so the power requirement was met. | The margin of error is about eight percent, every setting answered, and the data had no duplicates or missing answers.'
@@ -470,12 +496,15 @@ const MYFORMS={
  docs0:()=>docs(d=>[1,.9]),
  docs1:()=>docs(d=>DOC[d].c?[0,.95]:[1,.22]),
  docs2:()=>docs(d=>DOC[d].t&&DOC[d].c?[2,1]:DOC[d].t?[1,1]:DOC[d].c?[0,.72]:[1,.2]),
- docs3:()=>docs(d=>DOC[d].w?[4,1]:[1,.2]),
- docs4:()=>docs(d=>DOC[d].w&&DOC[d].c&&!DOC[d].t?[4,1]:DOC[d].w?[0,.7]:[1,.18])
+ docs3:()=>docsW(d=>DOC[d].w?[4,1]:[1,.2]),
+ docs4:()=>docsW(d=>DOC[d].w&&DOC[d].c&&!DOC[d].t?[4,1]:DOC[d].w?[0,.7]:[1,.18])
 };
+// worry slides: worried + clinical + untrained first, then other worried, then not worried (contiguous blocks)
+const WRANK=(()=>{const g=d=>DOC[d].w&&DOC[d].c&&!DOC[d].t?0:DOC[d].w?1:2;const o=DOC.map((_,d)=>d).sort((a,b)=>g(a)-g(b)||a-b);const r=[];o.forEach((d,p)=>r[d]=p);return r})();
+function docsW(col){const f=DOC.map((_,d)=>{const[x,y]=docXY(WRANK[d]),[c,a]=col(d);return tint(flatShape('person',x,y,GRID.size),c,a)});return mk(.8,0,i=>f[i%DOC.length]())}
 function docs(col){const f=DOC.map((_,d)=>{const[x,y]=docXY(d),[c,a]=col(d);return tint(flatShape('person',x,y,GRID.size),c,a)});return mk(.8,0,i=>f[i%DOC.length]())}
 EXTRA.trust=()=>[['person',350],['document',780],['target',1210],['shield',1640]].map(([n,x],q)=>`<g class="jn" style="--d:${(.3+q*.25).toFixed(2)}s">${icon(n,110,x,740)}</g>`).join('');
-EXTRA.recs=()=>[['graduation',300],['document',750],['star',1200],['calendar',1650]].map(([n,x],q)=>`<g ${q?`data-s="${q}"`:''}>${icon(n,130,x,370)}</g>`).join('');
+EXTRA.recs=()=>[['graduation',300],['document',750],['star',1200],['calendar',1650]].map(([n,x],q)=>`<g class="au" style="--d:${(0.5+q*3).toFixed(1)}s">${icon(n,130,x,370)}</g>`).join('');
 
 // ---------------- opening sequence: "the end is where we begin" ----------------
 const R01=()=>rnd();
@@ -520,6 +549,7 @@ const PRES={
  model:{who:SA,terms:[['TAM','Technology Acceptance Model (Davis, 1989): usefulness and ease of use lead to intention, then use.'],['TAM2','Venkatesh & Davis (2000) extension; source of our PU, PEOU and BI items.'],['Dashed arrow','Expected negative effect.']],qa:[['Why add risk and training?','Risk is central for clinical AI; training is something managers can change.',SA],['Why not UTAUT?','TAM is simpler and fits a short survey; it was extended with the two factors most relevant here.',SA]]},
  method:{who:I,terms:[['Cross-sectional','Data collected at one point in time.'],['Likert scale','1 Strongly disagree to 5 Strongly agree.'],['Adopted scale','Items taken from published, validated studies.']],qa:[['Why English only?','The items come from published English scales; consent and help notes were in English and Arabic.',I],['Was there a pilot?','The items are from validated scales; reliability was checked with Cronbach alpha.',I]]},
  trust:{who:I,terms:[['Voluntary response sample','Non-probability: those who chose to answer.'],['Krejcie & Morgan','Table giving 197 for a population of 405.'],['Power analysis','Minimum n for the regression: 77 (3 predictors, f² = .15, 80% power).'],['Margin of error','±7.9% at 95% confidence, finite population correction.']],qa:[['Why not random sampling?','The population is small and reachable, so all 405 were invited.',I],['Is 27.7% response enough?','Yes for the analysis: 112 is above the 77 needed. Self-selection is noted as a limitation.',I],['Why keep the 7 straight-liners?','Giving the same answer to every item is possible, so they were kept as valid answers.',I]]},
+ reveal:{who:I,terms:[],qa:[]},
  plan:{who:I,terms:[['Cronbach alpha','Internal consistency; .70 or above is acceptable.'],['Levene / Welch','Levene checks equal variances; Welch is used when they differ.'],['Fisher exact','Used when an expected count is below 5.'],['VIF','Multicollinearity check; below 2 here (fine below 5).'],['Durbin-Watson','Independence of residuals; close to 2 is fine.']],qa:[['Why regression and not SEM?','Course scope and composite scores with good reliability; SPSS regression answers the hypotheses.',I],['Why keep RK5?','It is part of the published scale; removing it raises alpha only from .779 to .839.',I]]},
  doctors:{who:I,terms:[['Clinical use','Any of 5 clinical tasks in the past month, above Never.']],qa:[['Are these real people?','Yes: one figure per respondent, grouped by their answers.',I]]},
  tasks:{who:I,terms:[['Weekly or more','Occasionally (about once a week), frequently or very frequently.']],qa:[['Is 76.8% realistic?','Higher than earlier studies: AI use has grown and we asked about 5 specific tasks.',I]]},
@@ -575,6 +605,9 @@ Object.assign(MYFORMS,{
 });
 
 ["aiSign","aiChip","aiChat","aiDoc","aiSteth","aiHeart","aiCloud"].forEach(n=>{MYFORMS[n+"C"]=()=>MYFORMS[n](-560)});
+
+Object.assign(MYFORMS,{seeres:()=>{const A=cvTxt("Let's see",200,960,420),B=cvTxt('the results',230,960,650);return mk(1.4,0,i=>{const q=i%100;
+ if(q<5)return[R01()*1920,R01()*1080,(R01()-.5)*200,RGB[2],.12];if(q<50){const[x,y]=A();return[x,y,(R01()-.5)*24,RGB[1],.95]}const[x,y]=B();return[x,y,(R01()-.5)*24,RGB[0],.98]})}});
 </script><script>{
 // ============ ENGINE: do not edit for a new topic. Configure topic.js; add slides in deck.html. ============
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)],fmt=n=>Math.round(n).toLocaleString('en-US'),sum=a=>a.reduce((x,y)=>x+y,0);
@@ -856,5 +889,9 @@ if(MODE=='presenter'){
 })();
 </script>
 <script>(()=>{const SEQ=["aiSign","aiDoc","aiSteth","aiHeart"],HOLD=3000,CLOUD=1300;let cur=null,ph="",tm=0;setInterval(()=>{const c=document.querySelector('.s.on[data-p="intro"],.s.on[data-p="cover"]');if(c!==cur){cur=c;if(c){ph="";tm=Date.now()}}if(!c)return;const D=window.__deck;if(!D||!D.morph)return;const e=Date.now()-tm,cyc=HOLD+CLOUD,k=Math.floor(e/cyc),r=e%cyc,sx=c.dataset.p=="intro"?"C":"",want=(r<HOLD?SEQ[k%SEQ.length]:"aiCloud")+sx;if(!ph){ph=want;return}if(want!=ph){ph=want;try{D.morph(want)}catch(x){}}},150)})()</script>
+<script>(()=>{const L=["Introduction","Problem","Objectives & questions","Literature","Gap","Model & hypotheses","Methodology","Sampling","Analysis","Findings","Suggestions","Conclusion"];
+const M={background:0,problem:1,objectives:2,lit:3,gap:4,model:5,method:6,trust:7,plan:8,reveal:9,doctors:9,tasks:9,groups:9,tanova:9,results:9,worry:9,compare:9,recs:10,limits:11,end:11};
+const t=document.getElementById('trk');if(!t)return;t.innerHTML=L.map((x,i)=>(i?'<i>·</i>':'')+'<span>'+x+'</span>').join('');const sp=[...t.querySelectorAll('span')];let last=-2;
+setInterval(()=>{const D=window.__deck;if(!D||!D.S)return;const s=D.S[D.i];const k=s&&s.dataset.p in M?M[s.dataset.p]:-1;if(k===last)return;last=k;t.classList.toggle('on',k>=0);sp.forEach((e,i)=>{e.className=i===k?'c':i<k?'d':''})},150)})()</script>
 <script>setInterval(()=>document.querySelectorAll(".s video").forEach(v=>{const on=v.closest(".s").classList.contains("on");if(on&&v.paused){v.currentTime=0;v.play().catch(()=>{})}else if(!on&&!v.paused)v.pause()}),300)</script>
 </body></html>
