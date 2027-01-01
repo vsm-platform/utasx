@@ -855,6 +855,6 @@ if(MODE=='presenter'){
 }
 })();
 </script>
-<script>(()=>{const SEQ=["aiSign","aiChip","aiChat","aiDoc","aiSteth","aiHeart"],HOLD=3000,CLOUD=1300;let cur=null,ph="",tm=0;setInterval(()=>{const c=document.querySelector('.s.on[data-p="intro"],.s.on[data-p="cover"]');if(c!==cur){cur=c;if(c){ph="";tm=Date.now()}}if(!c)return;const D=window.__deck;if(!D||!D.morph)return;const e=Date.now()-tm,cyc=HOLD+CLOUD,k=Math.floor(e/cyc),r=e%cyc,sx=c.dataset.p=="intro"?"C":"",want=(r<HOLD?SEQ[k%SEQ.length]:"aiCloud")+sx;if(!ph){ph=want;return}if(want!=ph){ph=want;try{D.morph(want)}catch(x){}}},150)})()</script>
+<script>(()=>{const SEQ=["aiSign","aiDoc","aiSteth","aiHeart"],HOLD=3000,CLOUD=1300;let cur=null,ph="",tm=0;setInterval(()=>{const c=document.querySelector('.s.on[data-p="intro"],.s.on[data-p="cover"]');if(c!==cur){cur=c;if(c){ph="";tm=Date.now()}}if(!c)return;const D=window.__deck;if(!D||!D.morph)return;const e=Date.now()-tm,cyc=HOLD+CLOUD,k=Math.floor(e/cyc),r=e%cyc,sx=c.dataset.p=="intro"?"C":"",want=(r<HOLD?SEQ[k%SEQ.length]:"aiCloud")+sx;if(!ph){ph=want;return}if(want!=ph){ph=want;try{D.morph(want)}catch(x){}}},150)})()</script>
 <script>setInterval(()=>document.querySelectorAll(".s video").forEach(v=>{const on=v.closest(".s").classList.contains("on");if(on&&v.paused){v.currentTime=0;v.play().catch(()=>{})}else if(!on&&!v.paused)v.pause()}),300)</script>
 </body></html>
